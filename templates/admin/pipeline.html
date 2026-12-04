@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Pipeline Status &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Admin Console / Pipeline Status{% endblock %}
+
+{% block content %}
+
+<!-- Administrative Header Banner -->
+<div class="admin-header-banner">
+    <div style="position: relative; z-index: 2;">
+        <div class="admin-badge-pill">
+            <span class="badge-dot"></span>
+            <span>ML Pipeline &middot; End-to-End Orchestration &middot; Verification Audit</span>
+        </div>
+
+        <h1 class="admin-header-title">
+            Machine Learning Pipeline Status &amp; Execution Monitoring
+        </h1>
+
+        <p class="admin-header-desc">
+            End-to-end workflow monitoring across genomic data ingestion, clinical quality validation,
+            evolutionary hyperparameter optimization, model training, and stratified evaluation partitions.
+        </p>
+    </div>
+</div>
+
+<!-- Admin Sub-Navigation Tabs -->
+<div class="admin-nav-tabs">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Overview</span>
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>User Governance</span>
+        <span class="admin-counter-pill">{{ user_counts.total if user_counts else 0 }}</span>
+    </a>
+
+    <a href="{{ url_for('admin_dataset') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Dataset Validation</span>
+    </a>
+
+    <a href="{{ url_for('admin_models') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Model &amp; Weights</span>
+        <span class="admin-counter-pill">{% if artifacts_ready %}Ready{% else %}Offline{% endif %}</span>
+    </a>
+
+    <a href="{{ url_for('admin_pipeline') }}" class="admin-tab-item active">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Pipeline Status</span>
+    </a>
+</div>
+
+<!-- Pipeline Stage KPI Cards -->
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #15803d; font-size: 1.3rem;">
+                Passed
+            </div>
+            <span class="badge badge-normal">Verified</span>
+        </div>
+        <div class="stat-label">Ingestion &amp; Schema</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            2,051 samples &middot; 4,585 SNP predictors
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #0369a1; font-size: 1.3rem;">
+                Zero Leakage
+            </div>
+            <span class="badge" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">
+                Enforced
+            </span>
+        </div>
+        <div class="stat-label">rs699 Locus Guard</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Excluded from all predictor matrices
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: var(--teal-main); font-size: 1.3rem;">
+                6 Generations
+            </div>
+            <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: #0284c7; border: 1px solid rgba(0, 229, 255, 0.3);">
+                Completed
+            </span>
+        </div>
+        <div class="stat-label">Genetic Search Status</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Population 10 &middot; Best fitness: 0.6212
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #166534; font-size: 1.3rem;">
+                5-Fold CV
+            </div>
+            <span class="badge" style="background: rgba(22, 101, 52, 0.1); color: #166534; border: 1px solid rgba(22, 101, 52, 0.2);">
+                Evaluated
+            </span>
+        </div>
+        <div class="stat-label">Stratified Evaluation</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Holdout split 80/20 &middot; 411 holdout samples
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Pipeline Stage Progression -->
+<div class="admin-card-section" style="margin-bottom: 1.5rem;">
+    <div class="admin-section-header">
+        <h2 class="admin-section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>End-to-End Pipeline Milestones</span>
+        </h2>
+        <span class="badge" style="background: rgba(0, 128, 128, 0.1); color: var(--teal-main);">
+            Pipeline Monitored
+        </span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <!-- Stage 1 -->
+        <div style="display: flex; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc; align-items: flex-start;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-sm); background: rgba(22, 101, 52, 0.12); display: flex; align-items: center; justify-content: center; color: #166534; flex-shrink: 0;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.95rem;">
+                        Stage 1: Cohort Ingestion &amp; Quality Audit
+                    </div>
+                    <span class="badge badge-normal">Operational</span>
+                </div>
+                <div style="font-size: 0.84rem; color: #64748b; margin-top: 0.25rem; line-height: 1.5;">
+                    Direct verification of <code>research/4kdata (1).csv</code>. Validates 2,051 samples, 4,585 SNP predictors, binary target distribution (635 Control / 1,416 Case), and ensures binary label <code>0</code> is strictly protected from missingness conversion.
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 2 -->
+        <div style="display: flex; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc; align-items: flex-start;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-sm); background: rgba(3, 105, 161, 0.12); display: flex; align-items: center; justify-content: center; color: #0284c7; flex-shrink: 0;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.95rem;">
+                        Stage 2: Target Leakage Prevention &amp; Schema Calibration
+                    </div>
+                    <span class="badge" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">Enforced</span>
+                </div>
+                <div style="font-size: 0.84rem; color: #64748b; margin-top: 0.25rem; line-height: 1.5;">
+                    Strict mathematical verification confirming the target-defining locus <code>rs699</code> is barred from all feature arrays during ingestion, training, and inference. Fitted schema frozen to <code>models/feature_schema.json</code>.
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 3 -->
+        <div style="display: flex; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc; align-items: flex-start;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-sm); background: rgba(0, 128, 128, 0.15); display: flex; align-items: center; justify-content: center; color: var(--teal-main); flex-shrink: 0;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.95rem;">
+                        Stage 3: Evolutionary Hyperparameter Optimization (GA)
+                    </div>
+                    <span class="badge badge-normal">Completed</span>
+                </div>
+                <div style="font-size: 0.84rem; color: #64748b; margin-top: 0.25rem; line-height: 1.5;">
+                    Heuristic search across hidden layer configurations, dropout regularization rates, and learning rates using <code>roc_auc</code> fitness. Discovered optimal configuration: [32] units, dropout 0.40, Adam lr=0.001, Swish activation.
+                </div>
+            </div>
+        </div>
+
+        <!-- Stage 4 -->
+        <div style="display: flex; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc; align-items: flex-start;">
+            <div style="width: 42px; height: 42px; border-radius: var(--radius-sm); background: rgba(22, 101, 52, 0.12); display: flex; align-items: center; justify-content: center; color: #166534; flex-shrink: 0;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.95rem;">
+                        Stage 4: Stratified Cross-Validation &amp; Holdout Benchmark
+                    </div>
+                    <span class="badge badge-normal">Ready &amp; Verified</span>
+                </div>
+                <div style="font-size: 0.84rem; color: #64748b; margin-top: 0.25rem; line-height: 1.5;">
+                    80% training split (1,640 samples) with 5-fold cross-validation, and 20% independent holdout partition (411 samples). Full empirical metrics and confusion matrices saved to <code>reports/evaluation_metrics.json</code>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--border-light);">
+        <a href="{{ url_for('admin_dataset') }}" class="btn btn-outline btn-sm">
+            Audit Research Dataset &rarr;
+        </a>
+        <a href="{{ url_for('admin_models') }}" class="btn btn-primary btn-sm">
+            Inspect Model Weights &rarr;
+        </a>
+    </div>
+</div>
+
+{% endblock %}

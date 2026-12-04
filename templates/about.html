@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}About GeneRisk AI{% endblock %}
+{% block breadcrumb %}About &amp; Methodology{% endblock %}
+
+{% block content %}
+<style>
+    .method-hero {
+        padding: 28px;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #e0f7fa, #eef2ff, #f0fdf4);
+        border: 1px solid #dbeafe;
+        margin-bottom: 24px;
+    }
+    .method-hero h1 {
+        color: #102a43;
+        font-size: 1.8rem;
+        margin: 12px 0 8px;
+    }
+    .method-hero p {
+        color: #526579;
+        max-width: 650px;
+        line-height: 1.7;
+    }
+    .method-tag {
+        display: inline-block;
+        background: #ccfbf1;
+        color: #0f766e;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .method-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .method-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .04);
+    }
+    .method-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #ccfbf1;
+        font-size: 23px;
+        margin-bottom: 16px;
+    }
+    .method-card h3 {
+        color: #102a43;
+        margin-bottom: 9px;
+        font-size: 1.05rem;
+    }
+    .method-card p {
+        color: #64748b;
+        line-height: 1.65;
+        font-size: .88rem;
+    }
+    .method-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 22px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        background: #102a43;
+        color: white;
+    }
+    .method-step {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255,255,255,.12);
+        font-size: .84rem;
+        font-weight: 600;
+    }
+    .method-arrow { color: #5eead4; font-size: 1.2rem; }
+    .method-note {
+        padding: 18px 20px;
+        border-radius: 14px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        line-height: 1.7;
+        font-size: .88rem;
+        margin-bottom: 22px;
+    }
+    .method-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+    }
+    @media (max-width: 850px) {
+        .method-grid { grid-template-columns: 1fr; }
+        .method-flow { flex-direction: column; }
+        .method-arrow { transform: rotate(90deg); }
+        .method-hero h1 { font-size: 1.5rem; }
+    }
+</style>
+
+<section class="method-hero">
+    <span class="method-tag">GENETIC RESEARCH · MACHINE LEARNING</span>
+    <h1>How the System Works</h1>
+    <p>
+        Explore how GeneRisk AI processes genetic data, trains prediction
+        models, and compares their performance for hypertension-risk research.
+    </p>
+    <div class="method-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            Back to Dashboard
+        </a>
+        <a href="{{ url_for('model_performance') }}" class="btn btn-outline">
+            View Model Performance
+        </a>
+    </div>
+</section>
+
+<div class="method-flow">
+    <span class="method-step">🧬 Genetic Dataset</span>
+    <span class="method-arrow">→</span>
+    <span class="method-step">⚙️ Preprocessing</span>
+    <span class="method-arrow">→</span>
+    <span class="method-step">🧠 Neural Network</span>
+    <span class="method-arrow">→</span>
+    <span class="method-step">🧬 GA Optimization</span>
+    <span class="method-arrow">→</span>
+    <span class="method-step">📊 Evaluation</span>
+</div>
+
+<div class="method-grid">
+    <article class="method-card">
+        <div class="method-icon">🧬</div>
+        <h3>01 · Genetic Data</h3>
+        <p>
+            The dataset contains genotype features and a binary target label.
+            The quality and origin of these labels affect what the model learns.
+        </p>
+    </article>
+
+    <article class="method-card">
+        <div class="method-icon">⚙️</div>
+        <h3>02 · Data Processing</h3>
+        <p>
+            Genotype values are standardized into a consistent model-ready
+            representation. Missing and unfamiliar values are handled by the
+            preprocessing pipeline.
+        </p>
+    </article>
+
+    <article class="method-card">
+        <div class="method-icon">🧠</div>
+        <h3>03 · Model Training</h3>
+        <p>
+            A deep neural network learns patterns from the training data.
+            A Genetic Algorithm searches for model hyperparameter settings.
+        </p>
+    </article>
+
+    <article class="method-card">
+        <div class="method-icon">📈</div>
+        <h3>04 · Model Comparison</h3>
+        <p>
+            Baseline and optimized models are evaluated using held-out test
+            data and metrics such as accuracy, F1-score, and ROC-AUC.
+        </p>
+    </article>
+
+    <article class="method-card">
+        <div class="method-icon">🛡️</div>
+        <h3>05 · Data Safeguards</h3>
+        <p>
+            Training and evaluation data must remain separate. Results should
+            be checked for leakage, class imbalance, and overfitting.
+        </p>
+    </article>
+
+    <article class="method-card">
+        <div class="method-icon">🔬</div>
+        <h3>06 · Research Purpose</h3>
+        <p>
+            This project demonstrates a machine-learning workflow. Its
+            predictions are experimental and are not clinical diagnoses.
+        </p>
+    </article>
+</div>
+
+<div class="method-note" style="margin-bottom: 18px;">
+    <strong>Preliminary Research Findings (Untouched 411-Sample Holdout)</strong><br>
+    In the matched base-paper-mode experiment (<code>one_hot</code> encoding, <code>chi2</code> top-500, fold-isolated <code>SMOTE</code>, and <code>val_auc</code> early stopping), the <strong>GA-DNN</strong> achieved <strong>65.94%</strong> holdout accuracy and <strong>0.6194</strong> ROC-AUC (with <strong>78.52%</strong> Case recall, <strong>0.7611</strong> Case F1, and <strong>37.80%</strong> Control specificity), compared with the <strong>matched baseline control</strong> at <strong>63.75%</strong> holdout accuracy and <strong>0.5926</strong> ROC-AUC. Validation thresholds were selected exclusively from training-only out-of-fold predictions (<code>cv_oof_youden_j</code>). This matched comparison is distinct from the older saved baseline (64.23% accuracy, 0.6420 ROC-AUC), which used ordinal encoding, <code>class_weight</code>, and <code>val_loss</code> early stopping. Both matched models remain below the <strong>69.10%</strong> majority-class accuracy benchmark (284/411), and these preliminary research results are not clinically reliable.
+</div>
+
+<div class="method-note">
+    <strong>Important research note</strong><br>
+    The available dataset does not contain the SNP <code>rs699</code>.
+    Therefore, do not claim that its target labels were derived from
+    <code>rs699</code> unless you verify that claim using the original
+    dataset documentation or research paper. Model performance alone does
+    not establish clinical validity.
+</div>
+{% endblock %}

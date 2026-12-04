@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+.venv311/
+venv/
+env/
+
+# Python & pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secret keys & environment variables
+.env
+.env.*
+*.pem
+*.key
+instance/
+
+# Private user data
+data/users.json
+data/*.db
+data/*.sqlite*
+
+# Large datasets & trained model binaries
+data/*.csv
+research/*.csv
+models/*.keras
+models/*.joblib
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Local database and backup files
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+backup_*/
+test_write.txt

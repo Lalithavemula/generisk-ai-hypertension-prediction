@@ -1,0 +1,322 @@
+
+{% extends "base.html" %}
+
+{% block title %}Methodology | Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<style>
+    .method-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+        color: var(--text-primary, #1e293b);
+    }
+
+    .method-hero {
+        padding: 34px;
+        border-radius: 20px;
+        color: white;
+        background: linear-gradient(135deg, #172554, #4338ca, #0f766e);
+        margin-bottom: 24px;
+    }
+
+    .method-hero .eyebrow {
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #a5f3fc;
+    }
+
+    .method-hero h1 {
+        margin: 12px 0;
+        color: white;
+        font-size: clamp(1.8rem, 4vw, 2.7rem);
+    }
+
+    .method-hero p {
+        max-width: 680px;
+        line-height: 1.7;
+        margin-bottom: 0;
+        color: #e0e7ff;
+    }
+
+    .method-section-title {
+        margin: 30px 0 15px;
+        font-size: 1.35rem;
+    }
+
+    .method-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .method-card {
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .04);
+    }
+
+    .method-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 23px;
+        margin-bottom: 15px;
+        background: #e0f2fe;
+    }
+
+    .method-card h3 {
+        margin: 0 0 9px;
+        font-size: 1.05rem;
+    }
+
+    .method-card p {
+        margin: 0;
+        color: var(--text-secondary, #64748b);
+        line-height: 1.65;
+        font-size: .94rem;
+    }
+
+    .method-number {
+        color: #6366f1;
+        font-size: .76rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .workflow {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .workflow-item {
+        text-align: center;
+        padding: 18px 8px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 13px;
+        background: var(--card-bg, #fff);
+    }
+
+    .workflow-item span {
+        display: block;
+        font-size: 23px;
+        margin-bottom: 9px;
+    }
+
+    .workflow-item strong {
+        display: block;
+        font-size: .86rem;
+    }
+
+    .workflow-item small {
+        display: block;
+        margin-top: 5px;
+        font-size: .76rem;
+        color: var(--text-secondary, #64748b);
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .result-card {
+        padding: 20px;
+        border-radius: 15px;
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #e2e8f0);
+    }
+
+    .result-card span {
+        display: block;
+        color: var(--text-secondary, #64748b);
+        font-size: .85rem;
+        margin-bottom: 8px;
+    }
+
+    .result-card strong {
+        font-size: 1.7rem;
+        color: #4f46e5;
+    }
+
+    .method-note {
+        margin-top: 22px;
+        padding: 17px 20px;
+        border-radius: 12px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        line-height: 1.65;
+        font-size: .9rem;
+    }
+
+    .method-actions {
+        margin-top: 25px;
+    }
+
+    .method-actions a {
+        display: inline-block;
+        text-decoration: none;
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: #4f46e5;
+        color: white;
+        font-weight: 600;
+    }
+
+    .method-actions a:hover {
+        background: #4338ca;
+    }
+
+    @media (max-width: 700px) {
+        .method-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .workflow {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .result-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .method-hero {
+            padding: 25px;
+        }
+    }
+</style>
+
+<div class="method-page">
+
+    <section class="method-hero">
+        <div class="eyebrow">Research Methodology</div>
+        <h1>How the System Works</h1>
+        <p>
+            Exploring genotype data with machine learning, a Deep Neural
+            Network (DNN), and Genetic Algorithm (GA) optimization.
+        </p>
+    </section>
+
+    <h2 class="method-section-title">The Workflow</h2>
+
+    <section class="workflow">
+        <div class="workflow-item">
+            <span>🧬</span>
+            <strong>Dataset</strong>
+            <small>Load genotype data</small>
+        </div>
+        <div class="workflow-item">
+            <span>⚙️</span>
+            <strong>Preprocessing</strong>
+            <small>Clean and encode</small>
+        </div>
+        <div class="workflow-item">
+            <span>🧠</span>
+            <strong>DNN Model</strong>
+            <small>Learn patterns</small>
+        </div>
+        <div class="workflow-item">
+            <span>🧬</span>
+            <strong>GA Search</strong>
+            <small>Explore parameters</small>
+        </div>
+        <div class="workflow-item">
+            <span>📊</span>
+            <strong>Evaluation</strong>
+            <small>Measure performance</small>
+        </div>
+    </section>
+
+    <h2 class="method-section-title">Main Components</h2>
+
+    <section class="method-grid">
+        <div class="method-card">
+            <div class="method-icon">🧬</div>
+            <div class="method-number">01 / DATA</div>
+            <h3>Genotype Dataset</h3>
+            <p>
+                The system reads genotype features and the existing target
+                labels from a CSV dataset. Input validation helps prepare
+                the data for model training.
+            </p>
+        </div>
+
+        <div class="method-card">
+            <div class="method-icon" style="background:#ede9fe;">⚙️</div>
+            <div class="method-number">02 / PREPROCESSING</div>
+            <h3>Data Preparation</h3>
+            <p>
+                Genotype categories are standardized, missing values are
+                handled, and categorical genotypes are ordinal-encoded
+                using the project's preprocessing pipeline.
+            </p>
+        </div>
+
+        <div class="method-card">
+            <div class="method-icon" style="background:#dcfce7;">🧠</div>
+            <div class="method-number">03 / DEEP LEARNING</div>
+            <h3>Deep Neural Network</h3>
+            <p>
+                A feedforward neural network learns patterns in the
+                processed features and generates a score for the positive
+                target class.
+            </p>
+        </div>
+
+        <div class="method-card">
+            <div class="method-icon" style="background:#fef3c7;">🧬</div>
+            <div class="method-number">04 / OPTIMIZATION</div>
+            <h3>Genetic Algorithm</h3>
+            <p>
+                Candidate configurations are evaluated and evolved through
+                selection, crossover, and mutation to search for useful
+                neural-network hyperparameters.
+            </p>
+        </div>
+    </section>
+
+    <h2 class="method-section-title">Experimental Results</h2>
+
+    <section class="result-grid">
+        <div class="result-card">
+            <span>Baseline Accuracy</span>
+            <strong>66.91%</strong>
+        </div>
+        <div class="result-card">
+            <span>GA Model Accuracy</span>
+            <strong>64.96%</strong>
+        </div>
+        <div class="result-card">
+            <span>GA Model ROC-AUC</span>
+            <strong>0.616</strong>
+        </div>
+    </section>
+
+    <div class="method-note">
+        <strong>Research limitation:</strong>
+        These are experimental results from the current dataset, not
+        evidence of clinical validity. The inspected dataset does not
+        contain an <code>rs699</code> feature, so no claim is made here
+        that its target labels were derived from that variant.
+        Ordinal genotype encoding and synthetic oversampling also require
+        careful interpretation. This project is for academic research
+        and education, not medical diagnosis or treatment decisions.
+    </div>
+
+    <div class="method-actions">
+        <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Access Forbidden (403) &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Access Forbidden{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 4rem 1.5rem; max-width: 680px; margin: 2rem auto;">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+    </div>
+
+    <h1 style="color: #ef4444; font-size: 2.75rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em;">403</h1>
+    <h2 style="color: #ffffff; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.75rem;">
+        Administrator Authorization Required
+    </h2>
+    <p style="color: #94a3b8; font-size: 1rem; line-height: 1.6; margin-bottom: 2rem; max-width: 520px; margin-left: auto; margin-right: auto;">
+        Access to this administrative section is restricted to authorized system administrators. Your current account does not have administrative privileges.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="font-size: 0.95rem; padding: 0.65rem 1.4rem;">
+            Return to Researcher Dashboard
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn" style="font-size: 0.95rem; padding: 0.65rem 1.4rem; background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.15);">
+            Sign Out
+        </a>
+    </div>
+</div>
+{% endblock %}

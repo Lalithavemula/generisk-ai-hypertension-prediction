@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluation Reports - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="color: var(--primary); font-size: 1.6rem; margin-bottom: 0.5rem;">Model Evaluation Report</h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Official academic reproduction report and performance certification.
+            </p>
+        </div>
+        {% if metrics and artifacts_ready %}
+            <button onclick="window.print();" class="btn btn-primary">Print / Save as PDF</button>
+        {% endif %}
+    </div>
+</div>
+
+{% if not artifacts_ready or not metrics %}
+<div class="alert alert-warning">
+    <strong>No Evaluation Report Generated:</strong><br>
+    The model has not yet been trained on the research dataset. Evaluation reports cannot display placeholder or synthetic numbers.<br><br>
+    Execute training in VS Code:
+    <pre style="background: #1e293b; color: #f8fafc; padding: 0.5rem 1rem; border-radius: 4px; margin: 0.5rem 0; display: inline-block;">python ml/train_model.py</pre>
+</div>
+{% else %}
+<div class="card" id="printableReport">
+    <div style="border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between;">
+        <div>
+            <h2 style="color: var(--primary);">Evaluation Summary Report</h2>
+            <p style="font-size: 0.9rem; color: #64748b;">Project: Hypertension Genetic Risk Prediction (Array 31, 2026, 101105)</p>
+        </div>
+        <div style="text-align: right; font-size: 0.85rem; color: #64748b;">
+            <p>Evaluation Method: Stratified 5-Fold Cross-Validation</p>
+            <p>Target Locus: rs699 (Excluded from predictors)</p>
+        </div>
+    </div>
+
+    <h3 style="margin-bottom: 0.75rem; color: var(--secondary);">Model Comparison Metrics</h3>
+    <table class="table" style="margin-bottom: 2rem;">
+        <thead>
+            <tr>
+                <th>Evaluation Metric</th>
+                <th>Baseline DNN (Mean &plusmn; Std)</th>
+                <th>GA-Optimized DNN (Mean &plusmn; Std)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Accuracy</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.accuracy.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.accuracy.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.accuracy.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.accuracy.std }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Precision</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.precision.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.precision.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.precision.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.precision.std }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Recall / Sensitivity</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.recall_sensitivity.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.recall_sensitivity.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.recall_sensitivity.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.recall_sensitivity.std }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Specificity</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.specificity.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.specificity.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.specificity.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.specificity.std }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>F1-Score</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.f1_score.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.f1_score.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.f1_score.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.f1_score.std }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>ROC-AUC</strong></td>
+                <td>{{ metrics.baseline_dnn.cv_summary.roc_auc.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.roc_auc.std }}</td>
+                <td><strong>{{ metrics.ga_optimized_dnn.cv_summary.roc_auc.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.roc_auc.std }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3 style="margin-bottom: 0.75rem; color: var(--secondary);">Optimal Architecture Found by Genetic Algorithm</h3>
+    <div style="background: #f8fafc; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 2rem; font-size: 0.9rem;">
+        <p><strong>Hidden Layers Architecture:</strong> {{ metrics.ga_optimized_dnn.config.hidden_layers }}</p>
+        <p><strong>Dropout Regularization:</strong> {{ metrics.ga_optimized_dnn.config.dropout_rate }}</p>
+        <p><strong>Learning Rate:</strong> {{ metrics.ga_optimized_dnn.config.learning_rate }}</p>
+        <p><strong>Batch Size:</strong> {{ metrics.ga_optimized_dnn.config.batch_size }}</p>
+        <p><strong>Activation Function:</strong> {{ metrics.ga_optimized_dnn.config.activation }}</p>
+    </div>
+
+    <div class="disclaimer-banner">
+        <strong>Academic Certification:</strong> This evaluation report reflects actual model metrics derived from the real research dataset. SMOTE resampling was restricted strictly to training partitions to guarantee unbiased cross-validation.
+    </div>
+</div>
+{% endif %}
+{% endblock %}

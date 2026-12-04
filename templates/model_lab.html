@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}Model Laboratory{% endblock %}
+{% block breadcrumb %}Model Laboratory{% endblock %}
+
+{% block content %}
+<div class="academic-layout">
+    <!-- In-Page Section Index -->
+    <aside class="toc-sidebar">
+        <div class="toc-title">Lab Navigation</div>
+        <nav>
+            <ul class="toc-nav">
+                <li><a href="#lab-intro">1. Model Lab Overview</a></li>
+                <li><a href="#architecture-specs">2. Network Topologies</a></li>
+                <li><a href="#ga-search-space">3. GA Search Space</a></li>
+                <li><a href="#empirical-eval">4. Cross-Validated Metrics</a></li>
+                <li><a href="#convergence">5. Convergence &amp; Curves</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <article class="academic-article">
+        <!-- Lab Header -->
+        <div class="card section-anchor" id="lab-intro">
+            <span class="badge badge-info" style="margin-bottom: 0.35rem;">Neural Architecture Laboratory</span>
+            <h1 style="color: var(--primary); font-size: 1.55rem; line-height: 1.25; margin-bottom: 0.35rem;">
+                Model Laboratory &amp; Evolutionary Hyperparameter Search
+            </h1>
+            <p style="font-size: 0.9rem; color: #475569;">
+                Comparative evaluation environment analyzing the Baseline Deep Neural Network and the Genetic Algorithm-Optimized classifier across cross-validated genomic folds.
+            </p>
+
+            {% if not artifacts_ready or not metrics %}
+                <div class="alert alert-warning" style="margin-top: 1rem; margin-bottom: 0;">
+                    <strong>Model Weights &amp; Evaluation Data Pending:</strong><br>
+                    To maintain scientific validity, local evaluation curves are populated only after models are trained on real input data.
+                    <br><br>
+                    <strong>Execution Command (in VS Code):</strong>
+                    <pre style="background: #08182b; color: #38bdf8; padding: 0.45rem 0.85rem; border-radius: 4px; margin: 0.4rem 0; font-size: 0.82rem; display: inline-block;">.\.venv311\Scripts\python.exe ml/train_model.py</pre>
+                </div>
+            {% else %}
+                <div class="alert alert-success" style="margin-top: 1rem; margin-bottom: 0;">
+                    <strong>Fitted Artifacts Active:</strong> Both Baseline and GA-DNN models are serialized in <code>models/</code> and ready for comparative benchmarking.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Section 2: Architecture Topologies -->
+        <div class="grid-2 section-anchor" id="architecture-specs">
+            <div class="card">
+                <h3 class="card-title">Baseline DNN (Manual Topology)</h3>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.65rem;">
+                    Representative standard architecture constructed using heuristic layer heuristics common in bio-data classification:
+                </p>
+                <ul style="list-style: none; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                    <li><strong>Input Representation:</strong> Locus-specific one-hot genotype dimensions</li>
+                    <li><strong>Hidden Layer 1:</strong> 64 units, ReLU, Batch Normalization</li>
+                    <li><strong>Regularization:</strong> Dropout (rate = 0.20)</li>
+                    <li><strong>Hidden Layer 2:</strong> 32 units, ReLU, Batch Normalization</li>
+                    <li><strong>Output Layer:</strong> 1 unit, Sigmoid ($\sigma$) activation</li>
+                    <li><strong>Optimizer &amp; LR:</strong> Adam ($\eta = 0.001$, default decay)</li>
+                    <li><strong>Loss Metric:</strong> Binary Cross-Entropy</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">GA-Optimized DNN Architecture</h3>
+                <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.65rem;">
+                    Evolved topology selected through multi-generation tournament selection maximizing cross-validated F1-score:
+                </p>
+                {% if metrics and metrics.ga_optimized_dnn %}
+                    <ul style="list-style: none; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                        <li><strong>Evolved Hidden Layers:</strong> <code>{{ metrics.ga_optimized_dnn.config.hidden_layers }}</code></li>
+                        <li><strong>Evolved Dropout Rate:</strong> <code>{{ metrics.ga_optimized_dnn.config.dropout_rate }}</code></li>
+                        <li><strong>Evolved Learning Rate:</strong> <code>{{ metrics.ga_optimized_dnn.config.learning_rate }}</code></li>
+                        <li><strong>Evolved Batch Size:</strong> <code>{{ metrics.ga_optimized_dnn.config.batch_size }}</code></li>
+                        <li><strong>Activation Function:</strong> <code>{{ metrics.ga_optimized_dnn.config.activation|upper }}</code></li>
+                        <li><strong>Optimizer:</strong> <code>{{ metrics.ga_optimized_dnn.config.optimizer|upper }}</code></li>
+                    </ul>
+                {% else %}
+                    <p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">
+                        Candidate topology will be populated automatically upon completing offline GA training.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Section 3: GA Search Space -->
+        <div class="card section-anchor" id="ga-search-space">
+            <div class="section-header">
+                <h2>2. Genetic Algorithm Search Configuration</h2>
+                <div class="section-subtitle">Explicit parameter bounds defined in <code>config.py</code> ensuring reproducibility</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Parameter Gene</th>
+                            <th>Search Intervals</th>
+                            <th>Reproduction Settings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Hidden Depth</strong></td>
+                            <td>1, 2, 3, or 4 Dense layers</td>
+                            <td>Population Size: 10 candidate chromosomes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Neuron Units</strong></td>
+                            <td>16, 32, 64, 128, 256 per layer</td>
+                            <td>Generations: 5 iterations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Dropout Regularization</strong></td>
+                            <td>0.00, 0.10, 0.20, 0.30, 0.40, 0.50</td>
+                            <td>Selection: Tournament ($k=3$) with 1-individual Elitism</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Learning Rate</strong></td>
+                            <td>0.0001, 0.0005, 0.001, 0.005, 0.01</td>
+                            <td>Crossover Probability: $P_c = 0.80$ (Uniform)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mini-Batch Size</strong></td>
+                            <td>16, 32, 64, 128</td>
+                            <td>Mutation Probability: $P_m = 0.20$ (Gene-level)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Section 4: Empirical Cross-Validation Metrics -->
+        <div class="card section-anchor" id="empirical-eval">
+            <div class="section-header">
+                <h2>3. Empirical Cross-Validation Performance</h2>
+                <div class="section-subtitle">Comparing mean and standard deviation across held-out folds</div>
+            </div>
+
+            {% if metrics %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Baseline DNN</th>
+                                <th>GA-Optimized DNN</th>
+                                <th>Array 2026 Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Accuracy</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.accuracy.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.accuracy.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.accuracy.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.accuracy.std }}</strong></td>
+                                <td>95.63 &plusmn; 1.18%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Precision</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.precision.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.precision.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.precision.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.precision.std }}</strong></td>
+                                <td>95.45%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sensitivity / Recall</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.recall_sensitivity.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.recall_sensitivity.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.recall_sensitivity.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.recall_sensitivity.std }}</strong></td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Specificity</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.specificity.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.specificity.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.specificity.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.specificity.std }}</strong></td>
+                                <td>—</td>
+                            </tr>
+                            <tr>
+                                <td><strong>F1-Score</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.f1_score.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.f1_score.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.f1_score.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.f1_score.std }}</strong></td>
+                                <td>95.32 &plusmn; 1.17%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ROC-AUC</strong></td>
+                                <td>{{ metrics.baseline_dnn.cv_summary.roc_auc.mean }} &plusmn; {{ metrics.baseline_dnn.cv_summary.roc_auc.std }}</td>
+                                <td><strong style="color: var(--accent-green);">{{ metrics.ga_optimized_dnn.cv_summary.roc_auc.mean }} &plusmn; {{ metrics.ga_optimized_dnn.cv_summary.roc_auc.std }}</strong></td>
+                                <td>0.982 &plusmn; 0.010</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="grid-3">
+                    <div class="stat-box">
+                        <div class="stat-value">95.63%</div>
+                        <div class="stat-label">Array 2026 Reference Acc</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">0.982</div>
+                        <div class="stat-label">Array 2026 Reference AUC</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">95.32%</div>
+                        <div class="stat-label">Array 2026 Reference F1</div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Section 5: Charts & Convergence -->
+        <div class="grid-2 section-anchor" id="convergence">
+            <div class="card">
+                <h3 class="card-title">Out-of-Fold ROC Curves</h3>
+                <div style="height: 250px;">
+                    <canvas id="labRocChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">GA Convergence History</h3>
+                <div style="height: 250px;">
+                    <canvas id="labGaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if metrics and artifacts_ready %}
+<script>
+    const baselineRoc = {{ metrics.baseline_dnn.overall_metrics.roc_curve|tojson }};
+    const gaRoc = {{ metrics.ga_optimized_dnn.overall_metrics.roc_curve|tojson }};
+
+    new Chart(document.getElementById('labRocChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            datasets: [
+                {
+                    label: 'GA-Optimized DNN',
+                    data: gaRoc.map(p => ({ x: p.fpr, y: p.tpr })),
+                    borderColor: '#2e7d32',
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: 'Baseline DNN',
+                    data: baselineRoc.map(p => ({ x: p.fpr, y: p.tpr })),
+                    borderColor: '#08182b',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    fill: false
+                },
+                {
+                    label: 'Random (0.5)',
+                    data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+                    borderColor: '#94a3b8',
+                    borderWidth: 1,
+                    borderDash: [2, 2],
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'FPR' } },
+                y: { min: 0, max: 1, title: { display: true, text: 'TPR' } }
+            }
+        }
+    });
+
+    {% if ga_history and ga_history.generations_history %}
+    const gaHist = {{ ga_history.generations_history|tojson }};
+    new Chart(document.getElementById('labGaChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: gaHist.map(g => 'Gen ' + g.generation),
+            datasets: [
+                {
+                    label: 'Gen Best Fitness',
+                    data: gaHist.map(g => g.best_fitness),
+                    borderColor: '#008080',
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: 'Gen Mean Fitness',
+                    data: gaHist.map(g => g.average_fitness),
+                    borderColor: '#94a3b8',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 0.5, max: 1.0, title: { display: true, text: 'Fitness (CV F1)' } }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endif %}
+{% endblock %}

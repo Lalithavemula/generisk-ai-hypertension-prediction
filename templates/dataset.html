@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Explorer - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="academic-layout">
+    <aside class="toc-sidebar">
+        <div class="toc-title">Dataset Sections</div>
+        <nav>
+            <ul class="toc-nav">
+                <li><a href="#cohort-provenance">1. Cohort Provenance</a></li>
+                <li><a href="#stats-overview">2. Schema Statistics</a></li>
+                <li><a href="#target-balance">3. Class Imbalance (rs699)</a></li>
+                <li><a href="#genotype-notation">4. Genotype Representations</a></li>
+                <li><a href="#data-table">5. Cohort Data Explorer</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <article class="academic-article">
+        <!-- Dataset Provenance -->
+        <div class="card section-anchor" id="cohort-provenance">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <div>
+                    <span class="badge badge-info">OpenSNP Biobank Cohort</span>
+                    <h1 style="color: var(--primary); font-size: 1.85rem; margin-top: 0.25rem;">Dataset Explorer &amp; Genomic Schema Analysis</h1>
+                </div>
+                {% if summary.status == 'loaded' %}
+                    <a href="{{ url_for('download_dataset_summary') }}" class="btn btn-secondary">Download Feature Summary (CSV)</a>
+                {% endif %}
+            </div>
+            <p style="font-size: 0.95rem; color: #475569;">
+                Comprehensive exploratory analysis of the research cohort cited in <em>Array 31 (2026), Article 101105</em>. The cohort represents cleaned genetic variation records scraped from OpenSNP.org across 23andMe and AncestryDNA microarrays.
+            </p>
+        </div>
+
+        {% if summary.status == 'missing' %}
+            <div class="alert alert-warning">
+                <strong>Research Dataset CSV Pending:</strong><br>
+                {{ summary.message }}<br><br>
+                <em>Instructions to connect your real research data:</em>
+                <ol style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Place your research CSV in <code>d:\hypertension-genetic-risk\data\hypertension_data.csv</code>.</li>
+                    <li>Refresh this page. The system will automatically parse all loci, compute missing-value metrics, calculate target class distribution, and display the paginated preview.</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h2>Published Cohort Reference Parameters (From Research Literature)</h2>
+                    <div class="section-subtitle">Verified parameters documented by Muflikhah et al. for the OpenSNP cohort</div>
+                </div>
+                <div class="grid-4">
+                    <div class="stat-box">
+                        <div class="stat-value">2,051</div>
+                        <div class="stat-label">Cleaned Cohort Samples</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">4,586</div>
+                        <div class="stat-label">Input Genotype Features</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">69% / 31%</div>
+                        <div class="stat-label">Risk vs Normal Split</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">rs699</div>
+                        <div class="stat-label">Target Locus (AGT Gene)</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <!-- Real Stats -->
+            <div class="card section-anchor" id="stats-overview">
+                <div class="section-header">
+                    <h2>1. Live Dataset Schema &amp; Quality Metrics</h2>
+                    <div class="section-subtitle">Computed directly from <code>hypertension_data.csv</code></div>
+                </div>
+                <div class="grid-4">
+                    <div class="stat-box">
+                        <div class="stat-value">{{ summary.num_samples }}</div>
+                        <div class="stat-label">Total Cohort Samples</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">{{ summary.num_predictors }}</div>
+                        <div class="stat-label">Predictor SNP Loci</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">{{ summary.duplicate_rows }}</div>
+                        <div class="stat-label">Duplicate Rows</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">{{ summary.total_missing_values }}</div>
+                        <div class="stat-label">Total Missing Cells</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Class Distribution -->
+            <div class="grid-2 section-anchor" id="target-balance">
+                <div class="card">
+                    <h3 class="card-title">Target Class Distribution (rs699 Rule)</h3>
+                    <p style="font-size: 0.88rem; color: #64748b; margin-bottom: 0.75rem;">
+                        Target derived from <code>rs699</code>: Class 0 (Normal Risk [TT/AA]), Class 1 (Increased Risk [others]).
+                    </p>
+                    <div style="height: 220px;">
+                        <canvas id="targetChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card section-anchor" id="genotype-notation">
+                    <h3 class="card-title">Column Roles &amp; Leakage Safeguards</h3>
+                    <ul style="list-style: none; font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <li><strong>Target Column:</strong> <code>{{ summary.target_column or 'Derived from rs699' }}</code></li>
+                        <li><strong>Identifier Column:</strong> <code>{{ summary.id_column or 'None detected' }}</code> (Automatically filtered)</li>
+                        <li><strong>Excluded Leakage Loci:</strong>
+                            {% for col in summary.leakage_columns_excluded %}
+                                <span class="badge badge-risk">{{ col }}</span>
+                            {% endfor %}
+                        </li>
+                        <li><strong>Genotype Imputation:</strong> Standard missing markers (<code>--</code>, <code>00</code>, <code>NaN</code>) are replaced with locus mode inside each cross-validation fold.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Data Table Preview -->
+            {% if preview.data %}
+            <div class="card section-anchor" id="data-table">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div>
+                        <h3 class="card-title" style="margin-bottom: 0.25rem;">Live Cohort Data Explorer</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted);">
+                            Showing page {{ preview.current_page }} of {{ preview.total_pages }} ({{ preview.total_rows }} total records)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                {% for col in preview.columns[:12] %}
+                                    <th>
+                                        {{ col }}
+                                        {% if col in summary.leakage_columns_excluded %}
+                                            <span class="badge badge-risk" style="font-size: 0.65rem;">LEAKAGE EXCLUDED</span>
+                                        {% elif col == summary.target_column %}
+                                            <span class="badge badge-normal" style="font-size: 0.65rem;">TARGET</span>
+                                        {% endif %}
+                                    </th>
+                                {% endfor %}
+                                {% if preview.columns|length > 12 %}
+                                    <th>+{{ preview.columns|length - 12 }} more loci...</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in preview.data %}
+                                <tr>
+                                    {% for col in preview.columns[:12] %}
+                                        <td>{{ row[col] if row[col] is not none else 'NaN' }}</td>
+                                    {% endfor %}
+                                    {% if preview.columns|length > 12 %}
+                                        <td style="color: var(--text-muted); font-size: 0.8rem;">...</td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;">
+                    {% if preview.current_page > 1 %}
+                        <a href="{{ url_for('dataset_explorer', page=preview.current_page - 1) }}" class="btn btn-outline">Previous</a>
+                    {% endif %}
+                    <span style="padding: 0.6rem 1rem; font-size: 0.9rem; font-weight: 500;">
+                        Page {{ preview.current_page }} / {{ preview.total_pages }}
+                    </span>
+                    {% if preview.current_page < preview.total_pages %}
+                        <a href="{{ url_for('dataset_explorer', page=preview.current_page + 1) }}" class="btn btn-outline">Next</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+    </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if summary.status == 'loaded' and summary.target_distribution %}
+<script>
+    const targetDist = {{ summary.target_distribution|tojson }};
+    const ctx = document.getElementById('targetChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(targetDist).map(k => k === '0' ? 'Normal Risk (0)' : (k === '1' ? 'Increased Risk (1)' : k)),
+            datasets: [{
+                data: Object.values(targetDist),
+                backgroundColor: ['#2e7d32', '#c62828', '#94a3b8']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

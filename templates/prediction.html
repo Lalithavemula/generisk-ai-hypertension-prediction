@@ -1,0 +1,146 @@
+
+{% extends "base.html" %}
+
+{% block title %}Prediction Laboratory - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="color: var(--primary); font-size: 1.6rem; margin-bottom: 0.5rem;">
+        Prediction Laboratory
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Use the trained Deep Neural Network optimized with a Genetic Algorithm
+        (DNN-GA) to classify genetic samples into the categories defined by the dataset.
+    </p>
+</div>
+
+{% if not artifacts_ready %}
+<div class="alert alert-warning">
+    <strong>Model Artifacts Not Yet Available:</strong><br>
+    The trained model or its required artifacts are not available for prediction.
+    Predictions cannot be generated until the required artifacts are ready.<br><br>
+    Check that your research dataset is available and run:
+    <pre style="background: #1e293b; color: #f8fafc; padding: 0.5rem 1rem; border-radius: 4px; margin: 0.5rem 0; display: inline-block;">python run_training.py</pre>
+</div>
+{% else %}
+
+<div class="grid-2">
+    <div class="card">
+        <h3 class="card-title">Upload Genotype CSV</h3>
+        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">
+            Upload a CSV containing genetic feature columns expected by the trained model.
+            The file must include all required SNP feature columns.
+        </p>
+
+        {% if validation_error %}
+            <div class="alert alert-danger">
+                <strong>Validation Notice:</strong><br>
+                {{ validation_error }}
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('prediction') }}" method="POST" enctype="multipart/form-data">
+            <div style="margin-bottom: 1.25rem;">
+                <label style="display: block; font-weight: 500; margin-bottom: 0.5rem; font-size: 0.92rem;">
+                    Select Genotype File (.csv):
+                </label>
+                <input
+                    type="file"
+                    name="file"
+                    accept=".csv"
+                    required
+                    style="display: block; width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.9rem;"
+                >
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Run Model Prediction
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Input Requirements & Safeguards</h3>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; color: #475569;">
+            <li>
+                <strong>Feature Matching:</strong>
+                The uploaded CSV must contain the genetic feature columns expected by the saved model.
+            </li>
+            <li>
+                <strong>Target Exclusion:</strong>
+                The dataset's <code>target</code> label is not a model input feature.
+                Predictions are generated from the genetic features in the saved feature schema.
+            </li>
+            <li>
+                <strong>Genotype Format:</strong>
+                Use the genotype representation expected by the trained preprocessor.
+                Missing or unrecognized values are handled according to the preprocessing pipeline.
+            </li>
+            <li>
+                <strong>Score Interpretation:</strong>
+                The sigmoid output is a model score between 0 and 1.
+                It is not a calibrated probability of developing hypertension or a measure of medical certainty.
+            </li>
+            <li>
+                <strong>Research Disclaimer:</strong>
+                Class 0 and Class 1 represent the control and hypertension-case labels in the dataset.
+                They do not establish an individual's actual blood pressure or clinical diagnosis.
+            </li>
+        </ul>
+    </div>
+</div>
+
+{% if prediction_results %}
+<div class="card">
+    <h3 class="card-title">
+        Prediction Results ({{ prediction_results.count }} Samples Processed)
+    </h3>
+
+    <div class="disclaimer-banner" style="margin-bottom: 1.25rem;">
+        {{ prediction_results.disclaimer }}
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Sample #</th>
+                    <th>Predicted Category</th>
+                    <th>Raw Model Score</th>
+                    <th>Predicted Class</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in prediction_results.predictions %}
+                    <tr>
+                        <td><strong>#{{ item.sample_index }}</strong></td>
+                        <td>
+                            {% if item.risk_class == 1 %}
+                                <span class="badge badge-risk">
+                                    {{ item.predicted_category }}
+                                </span>
+                            {% else %}
+                                <span class="badge badge-normal">
+                                    {{ item.predicted_category }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code>{{ "%.8f"|format(item.model_score|float) }}</code>
+                        </td>
+                        <td><strong>{{ item.risk_class }}</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 1rem;">
+        The model assigns Class 1 when its sigmoid score is at least 0.50;
+        otherwise, it assigns Class 0. The score is a mathematical model output,
+        not a medical diagnosis or a measure of clinical certainty.
+    </p>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

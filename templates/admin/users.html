@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}User Governance &amp; Access Control &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Admin Console / User Governance{% endblock %}
+
+{% block content %}
+
+<!-- Administrative Header Banner -->
+<div class="admin-header-banner">
+    <div style="position: relative; z-index: 2;">
+        <div class="admin-badge-pill">
+            <span class="badge-dot"></span>
+            <span>User Governance &middot; Access Control &amp; RBAC</span>
+        </div>
+
+        <h1 class="admin-header-title">
+            Researcher User Governance
+        </h1>
+
+        <p class="admin-header-desc">
+            Manage registered research accounts, review creation timestamps, assign administrative roles,
+            and enable or disable access with immediate live session revocation. All state-changing actions
+            are protected by server-side CSRF validation and RBAC safeguards.
+        </p>
+    </div>
+</div>
+
+<!-- Admin Sub-Navigation Tabs -->
+<div class="admin-nav-tabs">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Overview</span>
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="admin-tab-item active">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>User Governance</span>
+        <span class="admin-counter-pill">{{ user_counts.total }}</span>
+    </a>
+
+    <a href="{{ url_for('admin_dataset') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Dataset Validation</span>
+    </a>
+
+    <a href="{{ url_for('admin_models') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Model &amp; Weights</span>
+    </a>
+
+    <a href="{{ url_for('admin_pipeline') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Pipeline Status</span>
+    </a>
+</div>
+
+<!-- User Accounts Summary Stats -->
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+    <div class="stat-box">
+        <div class="stat-value">{{ user_counts.total }}</div>
+        <div class="stat-label">Total Accounts</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value" style="color: #15803d;">{{ user_counts.active }}</div>
+        <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value" style="color: #b91c1c;">{{ user_counts.disabled }}</div>
+        <div class="stat-label">Disabled Accounts</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value" style="color: var(--teal-main);">{{ user_counts.admins }}</div>
+        <div class="stat-label">Administrators</div>
+    </div>
+</div>
+
+<!-- Search & Filter Controls Card -->
+<div class="card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;">
+    <form method="GET" action="{{ url_for('admin_users') }}" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+        <!-- Search Input -->
+        <div style="flex: 1; min-width: 220px; position: relative;">
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by name or email address..."
+                class="form-control"
+                style="padding-left: 2.25rem; font-size: 0.88rem;"
+            >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </div>
+
+        <!-- Role Filter Dropdown -->
+        <div style="min-width: 160px;">
+            <select name="role" class="form-control" style="font-size: 0.88rem;">
+                <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All Roles</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrators</option>
+                <option value="user" {% if role_filter == 'user' %}selected{% endif %}>Researchers</option>
+            </select>
+        </div>
+
+        <!-- Status Filter Dropdown -->
+        <div style="min-width: 160px;">
+            <select name="status" class="form-control" style="font-size: 0.88rem;">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+                <option value="disabled" {% if status_filter == 'disabled' %}selected{% endif %}>Disabled Only</option>
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button type="submit" class="btn btn-secondary" style="font-size: 0.86rem; padding: 0.6rem 1.15rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span>Filter</span>
+            </button>
+
+            {% if search_query or role_filter != 'all' or status_filter != 'all' %}
+            <a href="{{ url_for('admin_users') }}" class="btn" style="font-size: 0.86rem; padding: 0.6rem 0.95rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">
+                Reset
+            </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Registered Users Management Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+    <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+            <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--navy-main); margin-bottom: 0.15rem;">
+                Registered Researcher Accounts
+            </h2>
+            <div style="font-size: 0.82rem; color: #64748b;">
+                Showing {{ users|length }} of {{ user_counts.total }} total accounts in the user registry.
+            </div>
+        </div>
+
+        <div style="font-size: 0.8rem; color: #64748b; background: #f8fafc; padding: 0.35rem 0.75rem; border-radius: 4px; border: 1px solid var(--border-light);">
+            Zero Plaintext &middot; Scrypt Hashed
+        </div>
+    </div>
+
+    {% if users %}
+    <div class="table-responsive">
+        <table class="table" style="margin-top: 0;">
+            <thead>
+                <tr>
+                    <th style="padding-left: 1.75rem;">Researcher / Name</th>
+                    <th>Email Address</th>
+                    <th>Registered Date</th>
+                    <th>Role</th>
+                    <th>Account Status</th>
+                    <th style="text-align: right; padding-right: 1.75rem;">Administrative Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                {% set is_self = (session.get('user', {}).get('email', '')|lower == u.email|lower) %}
+                <tr>
+                    <!-- Name with Avatar -->
+                    <td style="padding-left: 1.75rem; font-weight: 600; color: var(--navy-main);">
+                        <div style="display: flex; align-items: center; gap: 0.65rem;">
+                            <div style="width: 30px; height: 30px; border-radius: 50%; background: {% if u.role == 'admin' %}linear-gradient(135deg, #008080, #00e5ff){% else %}#e2e8f0{% endif %}; color: {% if u.role == 'admin' %}#ffffff{% else %}#475569{% endif %}; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; flex-shrink: 0;">
+                                {{ u.name[0]|upper if u.name else 'U' }}
+                            </div>
+                            <div>
+                                <span>{{ u.name }}</span>
+                                {% if is_self %}
+                                <span style="font-size: 0.7rem; background: rgba(0, 128, 128, 0.12); color: var(--teal-main); padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 700; margin-left: 0.3rem;">You</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- Email -->
+                    <td style="color: #475569; font-size: 0.86rem;">
+                        {{ u.email }}
+                    </td>
+
+                    <!-- Registered Date -->
+                    <td style="color: #64748b; font-size: 0.82rem;">
+                        {{ u.created_at[:10] if u.created_at else 'Legacy' }}
+                    </td>
+
+                    <!-- Role Badge -->
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: #0284c7; border: 1px solid rgba(0, 229, 255, 0.3); font-weight: 700;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                            Admin
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-weight: 600;">
+                            Researcher
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Status Badge -->
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-weight: 600;">
+                            <span class="badge-dot" style="background: #16a34a; box-shadow: 0 0 6px rgba(22, 163, 74, 0.6);"></span>
+                            Active
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; font-weight: 600;">
+                            <span class="badge-dot" style="background: #dc2626; box-shadow: 0 0 6px rgba(220, 38, 38, 0.6);"></span>
+                            Disabled
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Actions -->
+                    <td style="text-align: right; padding-right: 1.75rem;">
+                        <div style="display: inline-flex; gap: 0.45rem; align-items: center;">
+
+                            <!-- Role Toggle Form -->
+                            <form method="POST" action="{{ url_for('admin_update_user_role') }}" style="display: inline;"
+                                  onsubmit="return confirm('Confirm role change for {{ u.name }} ({{ u.email }}): Set to {% if u.role == 'admin' %}standard Researcher{% else %}Administrator{% endif %}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="email" value="{{ u.email }}">
+
+                                {% if u.role == 'admin' %}
+                                <input type="hidden" name="role" value="user">
+                                <button type="submit" class="btn" style="font-size: 0.78rem; padding: 0.32rem 0.65rem; background: #fef3c7; color: #b45309; border: 1px solid #fde68a;" title="Demote from Admin to standard Researcher">
+                                    Demote
+                                </button>
+                                {% else %}
+                                <input type="hidden" name="role" value="admin">
+                                <button type="submit" class="btn" style="font-size: 0.78rem; padding: 0.32rem 0.65rem; background: rgba(0, 128, 128, 0.12); color: var(--teal-main); border: 1px solid rgba(0, 128, 128, 0.3);" title="Promote to Administrator">
+                                    Promote
+                                </button>
+                                {% endif %}
+                            </form>
+
+                            <!-- Status Toggle Form -->
+                            {% if is_self %}
+                            <button type="button" class="btn" disabled style="font-size: 0.78rem; padding: 0.32rem 0.65rem; background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; cursor: not-allowed;" title="Administrators cannot disable their own active account">
+                                Disable
+                            </button>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('admin_update_user_status') }}" style="display: inline;"
+                                  onsubmit="return confirm('Confirm account state change for {{ u.name }} ({{ u.email }}): {% if u.is_active %}DISABLE account (user will lose access immediately){% else %}RE-ENABLE account{% endif %}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="email" value="{{ u.email }}">
+
+                                {% if u.is_active %}
+                                <input type="hidden" name="status" value="disabled">
+                                <button type="submit" class="btn" style="font-size: 0.78rem; padding: 0.32rem 0.65rem; background: #fff5f5; color: #dc2626; border: 1px solid #fecaca;" title="Disable this researcher account">
+                                    Disable
+                                </button>
+                                {% else %}
+                                <input type="hidden" name="status" value="active">
+                                <button type="submit" class="btn" style="font-size: 0.78rem; padding: 0.32rem 0.65rem; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;" title="Re-enable this researcher account">
+                                    Enable
+                                </button>
+                                {% endif %}
+                            </form>
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div style="padding: 3.5rem 1.5rem; text-align: center;">
+        <div style="width: 52px; height: 52px; border-radius: 50%; background: #f1f5f9; color: #64748b; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.95rem;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </div>
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--navy-main); margin-bottom: 0.35rem;">
+            No Matching Researchers Found
+        </h3>
+        <p style="font-size: 0.88rem; color: #64748b; max-width: 440px; margin: 0 auto 1.25rem;">
+            No accounts matched your current search and filter criteria. Try clearing or broadening your search terms.
+        </p>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1.2rem;">
+            Clear Search &amp; Show All Users
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

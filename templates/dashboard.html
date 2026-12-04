@@ -1,0 +1,479 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Banner -->
+<div class="dash-welcome-card">
+    <div class="dash-welcome-content">
+        <div>
+            <div class="dash-welcome-badge">
+                <span class="badge-dot"></span>
+                <span>Genetic Research Workspace · Array 31 (2026), Article 101105</span>
+            </div>
+
+            <h1 class="dash-welcome-title">
+                Hypertension Genetic Risk Assessment
+            </h1>
+
+            <p class="dash-welcome-desc">
+                Welcome back,
+                <strong>{{ session['user'].get('name', 'Researcher') }}</strong>.
+                Explore your genetic research workspace, submit genotype
+                data for model-based predictions, and review your recent
+                assessment activity.
+            </p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('genetic_input') }}"
+               class="btn btn-secondary"
+               style="font-size: 0.95rem; padding: 0.75rem 1.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>Start New Assessment</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<!-- System Status Grid -->
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+
+    <!-- Card 1: Model Readiness -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between;
+                    align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value">
+                {% if artifacts_ready %}
+                    <span style="color: #15803d; font-size: 1.25rem;
+                                 display: flex; align-items: center; gap: 0.4rem;">
+                        <svg width="18" height="18" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Trained
+                    </span>
+                {% else %}
+                    <span style="color: #b45309; font-size: 1.15rem;
+                                 display: flex; align-items: center; gap: 0.4rem;">
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        Not Yet Trained
+                    </span>
+                {% endif %}
+            </div>
+
+            <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                {% if artifacts_ready %}Weights Ready{% else %}Offline{% endif %}
+            </span>
+        </div>
+        <div class="stat-label">Model Status</div>
+    </div>
+
+
+    <!-- Card 2: Research Dataset -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between;
+                    align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value">
+                {% if dataset_present %}
+                    <span style="color: #071527; font-size: 1.35rem;">
+                        {{ dataset_summary.num_samples | default(2051, true) }}
+                    </span>
+                {% else %}
+                    <span style="color: #64748b; font-size: 1.15rem;">
+                        Dataset Not Loaded
+                    </span>
+                {% endif %}
+            </div>
+
+            <span class="badge {% if dataset_present %}badge-normal{% else %}badge-info{% endif %}">
+                {% if dataset_present %}CSV Found{% else %}Pending{% endif %}
+            </span>
+        </div>
+        <div class="stat-label">Dataset Records</div>
+    </div>
+
+
+    <!-- Card 3: Model Features -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between;
+                    align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value"
+                 style="font-size: 1.25rem; color: #008080;">
+                {% if schema_feature_count > 0 %}
+                    {{ schema_feature_count }} Loci
+                {% else %}
+                    Unavailable
+                {% endif %}
+            </div>
+
+            <span class="badge badge-info">Model Schema</span>
+        </div>
+        <div class="stat-label">Predictor SNP Count</div>
+    </div>
+
+
+    <!-- Card 4: Recent Assessment Count -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between;
+                    align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value"
+                 style="font-size: 1.35rem; color: #008080;">
+                {{ recent_analyses|length }}
+            </div>
+
+            <span class="badge badge-info">Latest 5</span>
+        </div>
+        <div class="stat-label">Recent Analyses</div>
+    </div>
+
+</div>
+
+
+<!-- Main Two-Column Section -->
+<div class="grid-2">
+
+    <!-- Left Column: Assessment Activity -->
+    <div class="card">
+        <div class="card-title">
+            <span>Assessment Activity</span>
+
+            {% if latest_prediction %}
+                <span class="badge badge-normal">Active Session</span>
+            {% else %}
+                <span class="badge badge-info">Ready</span>
+            {% endif %}
+        </div>
+
+        {% if latest_prediction %}
+            <div style="background: #f8fafc;
+                        border: 1px solid var(--border-light);
+                        border-radius: var(--radius-sm);
+                        padding: 1.25rem; margin-bottom: 1.25rem;">
+
+                <div style="display: flex; justify-content: space-between;
+                            align-items: center; margin-bottom: 0.65rem;">
+                    <strong style="color: var(--navy-main); font-size: 0.92rem;">
+                        Latest Prediction
+                    </strong>
+
+                    <span class="badge badge-info">
+                        {{ latest_prediction.count | default(1) }} Sample(s)
+                    </span>
+                </div>
+
+                <p style="font-size: 0.86rem; color: var(--text-slate);
+                          margin-bottom: 0.85rem; line-height: 1.5;">
+                    Your latest prediction is available to review.
+                    Open the results page to inspect the output or export
+                    a CSV report when prediction data is available.
+                </p>
+
+                <div style="display: flex; gap: 0.75rem;">
+                    <a href="{{ url_for('prediction_results') }}"
+                       class="btn btn-secondary btn-sm"
+                       style="flex: 1;">
+                        View Prediction Results &rarr;
+                    </a>
+
+                    <a href="{{ url_for('download_prediction_csv') }}"
+                       class="btn btn-outline btn-sm">
+                        Export CSV
+                    </a>
+                </div>
+            </div>
+
+        {% else %}
+            <div class="empty-state-box"
+                 style="padding: 2rem 1.25rem; margin-bottom: 1.25rem;">
+
+                <div class="empty-state-icon"
+                     style="width: 44px; height: 44px; margin-bottom: 0.75rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                </div>
+
+                <h4 style="font-size: 1rem; color: var(--navy-main);
+                           margin-bottom: 0.35rem;">
+                    No Active Assessment in This Session
+                </h4>
+
+                <p style="font-size: 0.84rem; color: var(--text-muted);
+                          max-width: 360px; margin: 0 auto 1.15rem;">
+                    Upload a supported genotype file or enter genotype
+                    values manually to begin an assessment.
+                </p>
+
+                <a href="{{ url_for('genetic_input') }}"
+                   class="btn btn-secondary btn-sm">
+                    Enter Genetic Profile
+                </a>
+            </div>
+        {% endif %}
+
+
+        <!-- Quick Action Buttons -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <a href="{{ url_for('model_performance') }}"
+               class="btn btn-outline"
+               style="font-size: 0.82rem; justify-content: flex-start;">
+                <svg width="15" height="15" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>Model Metrics</span>
+            </a>
+
+            <a href="{{ url_for('about') }}"
+               class="btn btn-outline"
+               style="font-size: 0.82rem; justify-content: flex-start;">
+                <svg width="15" height="15" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span>About the Project</span>
+            </a>
+        </div>
+    </div>
+
+
+    <!-- Right Column: Recent Analyses -->
+    <div class="card">
+        <div class="card-title">
+            <span>Recent Analyses</span>
+            <span class="badge badge-info">
+                {{ recent_analyses|length }} / 5
+            </span>
+        </div>
+
+        <p style="font-size: 0.84rem; color: var(--text-muted);
+                  margin-bottom: 1rem; line-height: 1.5;">
+            Your five most recent successfully completed assessments.
+        </p>
+
+        {% if recent_analyses %}
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+
+                {% for analysis in recent_analyses %}
+                    <div style="display: flex; gap: 0.75rem;
+                                align-items: flex-start;
+                                padding: 0.85rem;
+                                background: #f8fafc;
+                                border: 1px solid var(--border-light);
+                                border-radius: var(--radius-sm);">
+
+                        <!-- Type Icon -->
+                        <div style="width: 38px; height: 38px;
+                                    display: flex; align-items: center;
+                                    justify-content: center;
+                                    flex-shrink: 0;
+                                    border-radius: 10px;
+                                    background: #e6f7f7;
+                                    color: #007a78;
+                                    font-size: 0.72rem;
+                                    font-weight: 800;">
+                            {% if analysis.assessment_type == "Batch CSV Upload" %}
+                                CSV
+                            {% else %}
+                                SNP
+                            {% endif %}
+                        </div>
+
+                        <!-- Assessment Details -->
+                        <div style="flex: 1; min-width: 0;">
+                            <strong style="display: block;
+                                           color: var(--navy-main);
+                                           font-size: 0.88rem;
+                                           margin-bottom: 0.25rem;">
+                                {{ analysis.assessment_type }}
+                            </strong>
+
+                            <div style="font-size: 0.77rem;
+                                        color: var(--text-muted);
+                                        margin-bottom: 0.25rem;">
+                                Assessment #{{ analysis.id }}
+                            </div>
+
+                            <time datetime="{{ analysis.created_at }}"
+                                  style="display: block;
+                                         font-size: 0.75rem;
+                                         color: var(--text-muted);
+                                         overflow-wrap: anywhere;">
+                                {{ analysis.created_at | replace("T", " ") }}
+                            </time>
+                        </div>
+
+                        <!-- Status -->
+                        <span class="badge {% if analysis.status == 'Completed' %}badge-normal{% else %}badge-info{% endif %}"
+                              style="flex-shrink: 0;">
+                            {{ analysis.status }}
+                        </span>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div style="display: flex; gap: 0.65rem; align-items: flex-start;
+                        margin-top: 1rem; padding: 0.8rem;
+                        background: #f0fdfa; border-radius: var(--radius-sm);">
+                <span style="color: #007a78; font-weight: 800;">i</span>
+                <p style="font-size: 0.77rem; color: var(--text-muted);
+                          line-height: 1.5; margin: 0;">
+                    This list stores assessment metadata only. It does not
+                    store uploaded genetic files or historical prediction
+                    outputs.
+                </p>
+            </div>
+
+        {% else %}
+            <!-- Empty History State -->
+            <div class="empty-state-box"
+                 style="padding: 2rem 1.25rem;">
+
+                <div class="empty-state-icon"
+                     style="width: 44px; height: 44px; margin-bottom: 0.75rem;">
+                    <svg width="22" height="22" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 8v4l3 2"></path>
+                        <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                </div>
+
+                <h4 style="font-size: 1rem; color: var(--navy-main);
+                           margin-bottom: 0.35rem;">
+                    No Recent Analyses
+                </h4>
+
+                <p style="font-size: 0.84rem; color: var(--text-muted);
+                          max-width: 320px; margin: 0 auto 1.15rem;">
+                    After your first successful prediction, its assessment
+                    type, date, and status will appear here.
+                </p>
+
+                <a href="{{ url_for('genetic_input') }}"
+                   class="btn btn-secondary btn-sm">
+                    Start First Assessment
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<!-- Lower Dashboard: How It Works -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-title">
+        <span>How It Works · Genetic Analytics Pipeline</span>
+        <span class="badge badge-info">3-Stage Workflow</span>
+    </div>
+
+    <div style="display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 1.25rem; margin-top: 0.5rem;">
+
+        <!-- Stage 1 -->
+        <div style="background: #f8fafc;
+                    border: 1px solid var(--border-light);
+                    border-radius: var(--radius-sm); padding: 1.25rem;">
+
+            <div style="display: flex; align-items: center;
+                        gap: 0.65rem; margin-bottom: 0.5rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%;
+                            background: #071527; color: #00e5ff;
+                            font-weight: 800; font-size: 0.82rem;
+                            display: flex; align-items: center;
+                            justify-content: center;">
+                    1
+                </div>
+                <h4 style="font-size: 0.95rem; color: var(--navy-main);
+                           font-weight: 700;">
+                    Data Input
+                </h4>
+            </div>
+
+            <p style="font-size: 0.83rem; color: var(--text-muted);
+                      line-height: 1.5;">
+                Upload a supported genotype CSV file or enter individual
+                SNP values for processing.
+            </p>
+        </div>
+
+
+        <!-- Stage 2 -->
+        <div style="background: #f8fafc;
+                    border: 1px solid var(--border-light);
+                    border-radius: var(--radius-sm); padding: 1.25rem;">
+
+            <div style="display: flex; align-items: center;
+                        gap: 0.65rem; margin-bottom: 0.5rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%;
+                            background: #008080; color: #ffffff;
+                            font-weight: 800; font-size: 0.82rem;
+                            display: flex; align-items: center;
+                            justify-content: center;">
+                    2
+                </div>
+                <h4 style="font-size: 0.95rem; color: var(--navy-main);
+                           font-weight: 700;">
+                    Data Validation
+                </h4>
+            </div>
+
+            <p style="font-size: 0.83rem; color: var(--text-muted);
+                      line-height: 1.5;">
+                Validate the supplied data against the feature schema
+                expected by the trained model.
+            </p>
+        </div>
+
+
+        <!-- Stage 3 -->
+        <div style="background: #f8fafc;
+                    border: 1px solid var(--border-light);
+                    border-radius: var(--radius-sm); padding: 1.25rem;">
+
+            <div style="display: flex; align-items: center;
+                        gap: 0.65rem; margin-bottom: 0.5rem;">
+                <div style="width: 28px; height: 28px; border-radius: 50%;
+                            background: #00a3a3; color: #ffffff;
+                            font-weight: 800; font-size: 0.82rem;
+                            display: flex; align-items: center;
+                            justify-content: center;">
+                    3
+                </div>
+                <h4 style="font-size: 0.95rem; color: var(--navy-main);
+                           font-weight: 700;">
+                    Model Prediction
+                </h4>
+            </div>
+
+            <p style="font-size: 0.83rem; color: var(--text-muted);
+                      line-height: 1.5;">
+                Generate and review model output when trained model
+                artifacts are available.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block title %}Model &amp; Weights &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Admin Console / Model &amp; Weights{% endblock %}
+
+{% block content %}
+
+<!-- Administrative Header Banner -->
+<div class="admin-header-banner">
+    <div style="position: relative; z-index: 2;">
+        <div class="admin-badge-pill">
+            <span class="badge-dot"></span>
+            <span>Model Weights &middot; Neural Architecture &middot; Artifact Integrity</span>
+        </div>
+
+        <h1 class="admin-header-title">
+            Deep Learning Model &amp; Artifact Governance
+        </h1>
+
+        <p class="admin-header-desc">
+            Administrative inspection and governance of trained neural network parameters, serialized model binaries,
+            preprocessor encoders, and fitted genomic feature schemas. Real empirical metrics are sourced from reproducible
+            stratified holdout evaluation.
+        </p>
+    </div>
+</div>
+
+<!-- Admin Sub-Navigation Tabs -->
+<div class="admin-nav-tabs">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Overview</span>
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>User Governance</span>
+        <span class="admin-counter-pill">{{ user_counts.total if user_counts else 0 }}</span>
+    </a>
+
+    <a href="{{ url_for('admin_dataset') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Dataset Validation</span>
+    </a>
+
+    <a href="{{ url_for('admin_models') }}" class="admin-tab-item active">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Model &amp; Weights</span>
+        <span class="admin-counter-pill">{% if artifacts_ready %}Ready{% else %}Offline{% endif %}</span>
+    </a>
+
+    <a href="{{ url_for('admin_pipeline') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Pipeline Status</span>
+    </a>
+</div>
+
+<!-- Architecture & Weights KPI Cards -->
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: {% if artifacts_ready %}#15803d{% else %}#b45309{% endif %}; font-size: 1.3rem;">
+                {% if artifacts_ready %}Ready{% else %}Offline{% endif %}
+            </div>
+            <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                {% if artifacts_ready %}Operational{% else %}Pending{% endif %}
+            </span>
+        </div>
+        <div class="stat-label">Model Weights Status</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            models/ga_optimized_dnn.keras
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #0369a1;">
+                {{ schema_feature_count | default(4585, true) }}
+            </div>
+            <span class="badge" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">
+                Features
+            </span>
+        </div>
+        <div class="stat-label">Calibrated SNP Loci</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Zero rs699 leakage enforced
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: var(--teal-main);">
+                {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.roc_auc is not none %}
+                    {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.roc_auc) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: #0284c7; border: 1px solid rgba(0, 229, 255, 0.3);">
+                Holdout
+            </span>
+        </div>
+        <div class="stat-label">Untouched Holdout Test ROC-AUC</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Stratified 80/20 test split (411 samples)
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #b45309;">
+                {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.accuracy is not none %}
+                    {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.accuracy * 100) }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <span class="badge" style="background: rgba(180, 83, 9, 0.1); color: #b45309; border: 1px solid rgba(180, 83, 9, 0.25);">
+                &theta; = 0.50
+            </span>
+        </div>
+        <div class="stat-label">Holdout Accuracy (0.5 Threshold)</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Default probability cutoff (141 / 411 correct)
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #166534;">
+                {% set opt = (metrics.ga_optimized_dnn.optimal_threshold_metrics if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.optimal_threshold_metrics else (metrics.ga_optimized_dnn.val_threshold_metrics if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.val_threshold_metrics else None)) %}
+                {% if opt and opt.accuracy is not none %}
+                    {{ "%.2f"|format(opt.accuracy * 100) }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <span class="badge" style="background: rgba(22, 101, 52, 0.1); color: #166534; border: 1px solid rgba(22, 101, 52, 0.25);">
+                &theta; = 0.0100
+            </span>
+        </div>
+        <div class="stat-label">Validation-Calibrated Accuracy</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Validation-selected threshold on test set (228 / 411)
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Artifact Registry -->
+<div class="admin-card-section" style="margin-bottom: 1.5rem;">
+    <div class="admin-section-header">
+        <h2 class="admin-section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span>Model Artifacts Registry</span>
+        </h2>
+        <span class="badge" style="background: rgba(0, 128, 128, 0.12); color: var(--teal-main);">
+            Artifacts Checked
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table" style="margin-bottom: 0;">
+            <thead>
+                <tr>
+                    <th>Artifact Name</th>
+                    <th>File System Location</th>
+                    <th>Component Purpose</th>
+                    <th>File Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>GA-Optimized DNN</strong></td>
+                    <td><code>models/ga_optimized_dnn.keras</code></td>
+                    <td>Primary deep neural network with GA-discovered hyperparameters</td>
+                    <td>
+                        <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                            {% if artifacts_ready %}Found &amp; Valid{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Baseline DNN</strong></td>
+                    <td><code>models/baseline_dnn.keras</code></td>
+                    <td>Standard deep architecture used for empirical benchmark comparison</td>
+                    <td>
+                        <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                            {% if artifacts_ready %}Found &amp; Valid{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Genotype Preprocessor</strong></td>
+                    <td><code>models/preprocessor.joblib</code></td>
+                    <td>Missing call imputer, diploid token encoder, and standard scaler</td>
+                    <td>
+                        <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                            {% if artifacts_ready %}Found &amp; Calibrated{% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Fitted Feature Schema</strong></td>
+                    <td><code>models/feature_schema.json</code></td>
+                    <td>Fitted SNP column ordering, checksum, and zero-leakage validator</td>
+                    <td>
+                        <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                            {% if artifacts_ready %}Found ({{ schema_feature_count }} features){% else %}Pending{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Evaluation Metrics</strong></td>
+                    <td><code>reports/evaluation_metrics.json</code></td>
+                    <td>5-fold CV folds, holdout confusion matrix, ROC-AUC curve coordinates</td>
+                    <td>
+                        <span class="badge badge-normal">Verified JSON</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Architecture Details & Hyperparameters -->
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+    <!-- Left: GA Discovered Optimal Hyperparameters -->
+    <div class="admin-card-section" style="margin-bottom: 0;">
+        <div class="admin-section-header">
+            <h2 class="admin-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+                <span>Genetic Algorithm Configuration</span>
+            </h2>
+            <span class="badge badge-info">GA Internal CV Fitness: 0.6212</span>
+        </div>
+
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0;">
+            <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Hidden Layers Topology:</span>
+                <strong>[32] Neurons</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Dropout Regularization Rate:</span>
+                <strong>0.40</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Learning Rate:</span>
+                <strong>0.001 (Adam)</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Batch Size:</span>
+                <strong>64</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Activation Function:</span>
+                <strong>Swish (SiLU)</strong>
+            </li>
+            <li style="display: flex; justify-content: space-between; font-size: 0.88rem;">
+                <span style="color: var(--text-slate);">Fitness Objective:</span>
+                <strong>ROC-AUC (Internal Train-CV Fitness: 0.6212)</strong>
+            </li>
+        </ul>
+
+        <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px dashed var(--border-light); line-height: 1.45;">
+            <strong>Methodological Distinction:</strong> The 0.6212 fitness represents internal 5-fold cross-validation performance across training-set folds during evolutionary search, distinct from prospective untouched holdout test ROC-AUC (0.5955).
+        </div>
+    </div>
+
+    <!-- Right: Empirical Evaluation Breakdown -->
+    <div class="admin-card-section" style="margin-bottom: 0;">
+        <div class="admin-section-header">
+            <h2 class="admin-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>Empirical Metrics Comparison</span>
+            </h2>
+            <span class="badge" style="background: rgba(0, 128, 128, 0.1); color: var(--teal-main);">Holdout Test Set</span>
+        </div>
+
+        {% set opt_dnn = (metrics.ga_optimized_dnn.optimal_threshold_metrics if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.optimal_threshold_metrics else (metrics.ga_optimized_dnn.val_threshold_metrics if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.val_threshold_metrics else None)) %}
+
+        <div class="table-responsive">
+            <table class="table" style="font-size: 0.86rem; margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Baseline DNN</th>
+                        <th>GA-Optimized DNN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Accuracy (&theta; = 0.50)</strong></td>
+                        <td>
+                            {% if metrics and metrics.baseline_dnn and metrics.baseline_dnn.overall_metrics and metrics.baseline_dnn.overall_metrics.accuracy is not none %}
+                                {{ "%.2f"|format(metrics.baseline_dnn.overall_metrics.accuracy * 100) }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td style="color: #b45309; font-weight: 700;">
+                            {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.accuracy is not none %}
+                                {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.accuracy * 100) }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Calibrated Accuracy (&theta; = 0.0100)</strong></td>
+                        <td style="color: #64748b;">
+                            N/A
+                        </td>
+                        <td style="color: #166534; font-weight: 700;">
+                            {% if opt_dnn and opt_dnn.accuracy is not none %}
+                                {{ "%.2f"|format(opt_dnn.accuracy * 100) }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Untouched Test ROC-AUC</strong></td>
+                        <td>
+                            {% if metrics and metrics.baseline_dnn and metrics.baseline_dnn.overall_metrics and metrics.baseline_dnn.overall_metrics.roc_auc is not none %}
+                                {{ "%.4f"|format(metrics.baseline_dnn.overall_metrics.roc_auc) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--teal-main); font-weight: 700;">
+                            {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.roc_auc is not none %}
+                                {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.roc_auc) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Positive-Class F1 (&theta; = 0.50)</strong></td>
+                        <td>
+                            {% if metrics and metrics.baseline_dnn and metrics.baseline_dnn.overall_metrics and metrics.baseline_dnn.overall_metrics.f1_score is not none %}
+                                {{ "%.4f"|format(metrics.baseline_dnn.overall_metrics.f1_score) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td style="color: #b45309; font-weight: 700;">
+                            {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.f1_score is not none %}
+                                {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.f1_score) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Calibrated F1 (&theta; = 0.0100)</strong></td>
+                        <td style="color: #64748b;">
+                            N/A
+                        </td>
+                        <td style="color: #166534; font-weight: 700;">
+                            {% if opt_dnn and opt_dnn.f1_score is not none %}
+                                {{ "%.4f"|format(opt_dnn.f1_score) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.82rem; line-height: 1.55; color: var(--text-slate);">
+            <strong>Empirical Comparison Finding:</strong>
+            On the reported holdout test partition, the GA-optimized DNN (ROC-AUC <strong>0.5955</strong>, accuracy <strong>34.31%</strong> at &theta; = 0.50) did not outperform the Baseline DNN (ROC-AUC <strong>0.6145</strong>, accuracy <strong>62.04%</strong> at &theta; = 0.50). Although genetic algorithm search achieved an internal cross-validation fitness of <strong>0.6212</strong> across the training folds, this hyperparameter search configuration did not translate into superior discrimination or accuracy on the untouched test split compared to the standard baseline architecture.
+        </div>
+
+        <div style="margin-top: 1rem; text-align: right;">
+            <a href="{{ url_for('model_performance') }}" class="btn btn-outline btn-sm">
+                Open Full Performance Report &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Section: Decision Threshold Calibration & Sensitivity/Specificity Tradeoffs -->
+<div class="admin-card-section" style="margin-bottom: 1.5rem;">
+    <div class="admin-section-header">
+        <h2 class="admin-section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Decision Threshold Calibration &amp; Sensitivity / Specificity Tradeoffs</span>
+        </h2>
+        <span class="badge" style="background: rgba(0, 128, 128, 0.12); color: var(--teal-main);">
+            Separate Evaluation Result
+        </span>
+    </div>
+
+    <!-- Explanatory Context Box -->
+    <div style="background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; line-height: 1.6; color: var(--text-slate);">
+        <p style="margin-top: 0; margin-bottom: 0.65rem;">
+            <strong>Class Imbalance &amp; Probability Compression:</strong>
+            The research cohort comprises 635 Controls and 1,416 Cases (holdout test split: 127 Controls vs 284 Cases). SMOTE was applied strictly to training folds to prevent data leakage. On the unmanipulated holdout test set, raw neural network sigmoid output probabilities are compressed into a lower numeric range.
+        </p>
+        <p style="margin-bottom: 0.65rem;">
+            <strong>Default Mathematical Threshold (&theta; = 0.50):</strong>
+            Because probabilities rarely exceed 0.50 without recalibration, the default threshold predicts nearly all subjects as Control (124 of 127 Controls correct, but only 17 of 284 Cases detected). This yields high Specificity (<strong>97.64%</strong>) but critically low Sensitivity (<strong>5.99%</strong>): the default threshold misses 267 of 284 cases (94.01%), resulting in an uncalibrated accuracy of <strong>34.31%</strong> (141 / 411).
+        </p>
+        <p style="margin-bottom: 0;">
+            <strong>Validation-Selected Threshold (&theta; = 0.0100):</strong>
+            The 0.0100 decision threshold was selected using Youden's J statistic (<span style="font-family: monospace;">Sensitivity + Specificity - 1</span>) on the independent internal validation split (<span style="font-family: monospace;">X_ga_es, y_ga_es</span>) during model training, and subsequently evaluated on the untouched holdout test partition. This substantially improves positive-class (Case) identification (Sensitivity increases to <strong>53.87%</strong>, detecting 153 of 284 Cases and reducing missed cases to 131 of 284 or 46.13%) while retaining <strong>59.06%</strong> Specificity (75 of 127 Controls), achieving a balanced holdout accuracy of <strong>55.47%</strong> (228 / 411) and positive-class F1-score of <strong>0.6258</strong>.
+        </p>
+    </div>
+
+    <!-- Comparative Tradeoff Table -->
+    <div class="table-responsive">
+        <table class="table" style="font-size: 0.86rem; margin-bottom: 0;">
+            <thead>
+                <tr>
+                    <th>Operating Parameter / Metric</th>
+                    <th>Default Threshold (&theta; = 0.5000)</th>
+                    <th>Validation-Calibrated (&theta; = 0.0100)</th>
+                    <th>Classification &amp; Research Tradeoff</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Decision Threshold (&theta;)</strong></td>
+                    <td><code>0.5000</code> (Standard Default)</td>
+                    <td><code>0.0100</code> (Validation-Selected)</td>
+                    <td>Validation-selected decision threshold applied to untouched holdout test set</td>
+                </tr>
+                <tr>
+                    <td><strong>Holdout Accuracy</strong></td>
+                    <td style="color: #b45309; font-weight: 700;">
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.accuracy is not none %}
+                            {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.accuracy * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(141 / 411)</span>
+                    </td>
+                    <td style="color: #166534; font-weight: 700;">
+                        {% if opt_dnn and opt_dnn.accuracy is not none %}
+                            {{ "%.2f"|format(opt_dnn.accuracy * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(228 / 411)</span>
+                    </td>
+                    <td>+21.16% overall classification accuracy via decision-threshold adjustment</td>
+                </tr>
+                <tr>
+                    <td><strong>Sensitivity / Recall (Case Detection)</strong></td>
+                    <td style="color: #b45309; font-weight: 700;">
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.recall_sensitivity is not none %}
+                            {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.recall_sensitivity * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(17 / 284 cases)</span>
+                    </td>
+                    <td style="color: #166534; font-weight: 700;">
+                        {% if opt_dnn and opt_dnn.recall_sensitivity is not none %}
+                            {{ "%.2f"|format(opt_dnn.recall_sensitivity * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(153 / 284 cases)</span>
+                    </td>
+                    <td><strong>+47.88% case sensitivity:</strong> the default threshold misses 267/284 cases (94.01%), whereas the calibrated threshold misses 131/284 cases (46.13%)</td>
+                </tr>
+                <tr>
+                    <td><strong>Specificity (Control Identification)</strong></td>
+                    <td style="color: #166534; font-weight: 700;">
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.specificity is not none %}
+                            {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.specificity * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(124 / 127 controls)</span>
+                    </td>
+                    <td style="color: #0369a1; font-weight: 700;">
+                        {% if opt_dnn and opt_dnn.specificity is not none %}
+                            {{ "%.2f"|format(opt_dnn.specificity * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; font-weight: normal; color: #64748b;">(75 / 127 controls)</span>
+                    </td>
+                    <td>Trades extreme specificity (few false positives) for balanced binary classification utility</td>
+                </tr>
+                <tr>
+                    <td><strong>Precision (Positive Predictive Value)</strong></td>
+                    <td>
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.precision is not none %}
+                            {{ "%.2f"|format(metrics.ga_optimized_dnn.overall_metrics.precision * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; color: #64748b;">(17 / 20)</span>
+                    </td>
+                    <td>
+                        {% if opt_dnn and opt_dnn.precision is not none %}
+                            {{ "%.2f"|format(opt_dnn.precision * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                        <span style="font-size: 0.78rem; color: #64748b;">(153 / 205)</span>
+                    </td>
+                    <td>Maintains positive predictive value (precision of 74.63%) for positive-class predictions</td>
+                </tr>
+                <tr>
+                    <td><strong>Positive-Class F1-Score</strong></td>
+                    <td style="color: #b45309; font-weight: 700;">
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.f1_score is not none %}
+                            {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.f1_score) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td style="color: #166534; font-weight: 700;">
+                        {% if opt_dnn and opt_dnn.f1_score is not none %}
+                            {{ "%.4f"|format(opt_dnn.f1_score) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>Substantial gain in harmonic balance between positive-class precision and recall</td>
+                </tr>
+                <tr>
+                    <td><strong>Confusion Matrix [TN, FP; FN, TP]</strong></td>
+                    <td><code>[124, 3; 267, 17]</code></td>
+                    <td><code>[75, 52; 131, 153]</code></td>
+                    <td>False negatives reduced from 267 down to 131 (136 additional cases detected)</td>
+                </tr>
+                <tr>
+                    <td><strong>Untouched Test ROC-AUC</strong></td>
+                    <td style="color: var(--teal-main); font-weight: 700;">
+                        {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.roc_auc is not none %}
+                            {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.roc_auc) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--teal-main); font-weight: 700;">
+                        {% if opt_dnn and opt_dnn.roc_auc is not none %}
+                            {{ "%.4f"|format(opt_dnn.roc_auc) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>Invariant across thresholds (evaluates discrimination across all potential cutoffs)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

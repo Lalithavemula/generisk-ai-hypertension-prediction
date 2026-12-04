@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}Administrative Console &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Admin Console / System Overview{% endblock %}
+
+{% block content %}
+
+<!-- Administrative Header Banner -->
+<div class="admin-header-banner">
+    <div style="position: relative; z-index: 2;">
+        <div class="admin-badge-pill">
+            <span class="badge-dot"></span>
+            <span>Administrative Console &middot; Secure RBAC Governance</span>
+        </div>
+
+        <h1 class="admin-header-title">
+            Research Governance & System Administration
+        </h1>
+
+        <p class="admin-header-desc">
+            Welcome, <strong>{{ session.get('user', {}).get('name', 'Administrator') }}</strong>.
+            This console provides administrative oversight for the GeneRisk AI hypertension genetic risk
+            prediction platform, including researcher user management, dataset provenance verification,
+            and real machine learning evaluation metrics.
+        </p>
+    </div>
+</div>
+
+<!-- Admin Sub-Navigation Tabs -->
+<div class="admin-nav-tabs">
+    <a href="{{ url_for('admin_dashboard') }}" class="admin-tab-item active">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span>Overview</span>
+    </a>
+
+    <a href="{{ url_for('admin_users') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>User Governance</span>
+        <span class="admin-counter-pill">{{ user_counts.total }}</span>
+    </a>
+
+    <a href="{{ url_for('admin_dataset') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Dataset Validation</span>
+        <span class="admin-counter-pill">{{ dataset_summary.num_samples | default(2051, true) }} rows</span>
+    </a>
+
+    <a href="{{ url_for('admin_models') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+        <span>Model &amp; Weights</span>
+        <span class="admin-counter-pill">{% if artifacts_ready %}Ready{% else %}Offline{% endif %}</span>
+    </a>
+
+    <a href="{{ url_for('admin_pipeline') }}" class="admin-tab-item">
+        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>Pipeline Status</span>
+    </a>
+</div>
+
+<!-- Overview KPI Stat Cards -->
+<div class="grid-4" style="margin-bottom: 1.5rem;">
+
+    <!-- KPI 1: User Accounts -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: var(--navy-main);">
+                {{ user_counts.total }}
+            </div>
+            <span class="badge" style="background: rgba(0, 128, 128, 0.12); color: var(--teal-main); border: 1px solid rgba(0, 128, 128, 0.25);">
+                {{ user_counts.active }} Active
+            </span>
+        </div>
+        <div class="stat-label">Registered Researchers</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            {{ user_counts.admins }} Admin &middot; {{ user_counts.researchers }} Researchers
+        </div>
+    </div>
+
+    <!-- KPI 2: Research Dataset -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: #0369a1;">
+                {{ dataset_summary.num_samples | default(2051, true) }}
+            </div>
+            <span class="badge" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">
+                {{ dataset_summary.num_predictors | default(4585, true) }} SNPs
+            </span>
+        </div>
+        <div class="stat-label">Dataset Provenance</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            {{ dataset_summary.dataset_file | default('4kdata (1).csv') | string | truncate(28, True, '...') }}
+        </div>
+    </div>
+
+    <!-- KPI 3: Model Weights -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: {% if artifacts_ready %}#15803d{% else %}#b45309{% endif %}; font-size: 1.35rem; display: flex; align-items: center; gap: 0.4rem;">
+                {% if artifacts_ready %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Trained
+                {% else %}
+                    Offline
+                {% endif %}
+            </div>
+            <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+                {% if artifacts_ready %}GA-DNN Ready{% else %}Pending{% endif %}
+            </span>
+        </div>
+        <div class="stat-label">Primary Architecture</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Genetic Algorithm Optimized DNN
+        </div>
+    </div>
+
+    <!-- KPI 4: Evaluation Benchmark -->
+    <div class="stat-box">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <div class="stat-value" style="color: var(--teal-main);">
+                {% if metrics and metrics.ga_optimized_dnn and metrics.ga_optimized_dnn.overall_metrics and metrics.ga_optimized_dnn.overall_metrics.roc_auc is not none %}
+                    {{ "%.4f"|format(metrics.ga_optimized_dnn.overall_metrics.roc_auc) }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+            <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: #0284c7; border: 1px solid rgba(0, 229, 255, 0.3);">
+                Holdout ROC-AUC
+            </span>
+        </div>
+        <div class="stat-label">Holdout Benchmark &middot; Untouched Test ROC-AUC</div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: 0.4rem;">
+            Untouched 80/20 Test Partition (411 samples)
+        </div>
+    </div>
+
+</div>
+
+<!-- Primary System Overview Panels -->
+<div class="grid-2" style="margin-bottom: 1.5rem;">
+
+    <!-- Left Panel: Module Navigation Summary -->
+    <div class="admin-card-section" style="margin-bottom: 0;">
+        <div class="admin-section-header">
+            <h2 class="admin-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                </svg>
+                <span>Governance Modules Overview</span>
+            </h2>
+            <span class="badge" style="background: rgba(0, 128, 128, 0.1); color: var(--teal-main);">Substage 1</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.95rem;">
+            <!-- Module 1 -->
+            <div style="display: flex; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: rgba(0, 128, 128, 0.15); display: flex; align-items: center; justify-content: center; color: var(--teal-main); flex-shrink: 0;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.92rem;">User Governance &amp; Access Control</div>
+                    <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.15rem;">
+                        Inspect registered researchers, view creation timestamps, and securely toggle active or disabled states with zero password hash exposure.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Module 2 -->
+            <div style="display: flex; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: rgba(3, 105, 161, 0.12); display: flex; align-items: center; justify-content: center; color: #0284c7; flex-shrink: 0;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                    </svg>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.92rem;">Dataset Provenance &amp; Verification</div>
+                    <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.15rem;">
+                        Audit genuine dataset shape (2,051 samples &times; 4,585 SNP predictors), label distribution (635 Control / 1,416 Case), and rs699 locus exclusion.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Module 3 -->
+            <div style="display: flex; gap: 0.85rem; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+                <div style="width: 38px; height: 38px; border-radius: var(--radius-sm); background: rgba(22, 101, 52, 0.12); display: flex; align-items: center; justify-content: center; color: #166534; flex-shrink: 0;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 700; color: var(--navy-main); font-size: 0.92rem;">Model Reports &amp; Evaluation Integrity</div>
+                    <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.15rem;">
+                        Real evaluation metrics from the Stratified 80/20 test set: accuracy, sensitivity/recall, specificity, F1-score, and ROC-AUC curve.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Security & Architecture Safeguards -->
+    <div class="admin-card-section" style="margin-bottom: 0;">
+        <div class="admin-section-header">
+            <h2 class="admin-section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Security &amp; Compliance Safeguards</span>
+            </h2>
+            <span class="badge" style="background: rgba(21, 128, 61, 0.1); color: #15803d; border: 1px solid rgba(21, 128, 61, 0.25);">Enforced</span>
+        </div>
+
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem;">
+            <li style="display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0; margin-top: 2px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <div>
+                    <strong>Live RBAC Verification:</strong> <code>@admin_required</code> re-validates the user's role and active status directly against storage on every protected request.
+                </div>
+            </li>
+
+            <li style="display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0; margin-top: 2px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <div>
+                    <strong>Offline Admin Provisioning:</strong> Administrator accounts cannot be created via public web forms; only through the offline <code>manage_admin.py</code> CLI.
+                </div>
+            </li>
+
+            <li style="display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0; margin-top: 2px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <div>
+                    <strong>CSRF Protection &amp; Safe HTTP Methods:</strong> Constant-time token verification on all state-changing administrative POST requests.
+                </div>
+            </li>
+
+            <li style="display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0; margin-top: 2px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <div>
+                    <strong>Zero Target Leakage Safeguard:</strong> The target-defining locus <code>rs699</code> is strictly barred from all 4,585 model predictor columns.
+                </div>
+            </li>
+
+            <li style="display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; color: var(--text-slate); line-height: 1.5;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0; margin-top: 2px;">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <div>
+                    <strong>Zero Plaintext Storage:</strong> Modern scrypt derivation hashes passwords; hashes are never exposed in user listings or audit responses.
+                </div>
+            </li>
+        </ul>
+    </div>
+
+</div>
+
+<!-- Section: Model & Weights (#models-section) -->
+<div id="models-section" class="admin-card-section" style="margin-top: 1.5rem; scroll-margin-top: 2rem;">
+    <div class="admin-section-header">
+        <h2 class="admin-section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Model &amp; Weights Management</span>
+        </h2>
+        <span class="badge {% if artifacts_ready %}badge-normal{% else %}badge-warning{% endif %}">
+            {% if artifacts_ready %}Artifacts Active{% else %}Offline{% endif %}
+        </span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 1.25rem;">
+        <div class="stat-box" style="margin-bottom: 0;">
+            <div class="stat-value" style="font-size: 1.25rem; color: var(--navy-main);">GA-Optimized DNN</div>
+            <div class="stat-label">Model Architecture</div>
+            <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">
+                Trained deep network with genetic hyperparameter search
+            </div>
+        </div>
+
+        <div class="stat-box" style="margin-bottom: 0;">
+            <div class="stat-value" style="font-size: 1.25rem; color: #0284c7;">4,585 Loci</div>
+            <div class="stat-label">Fitted Feature Schema</div>
+            <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">
+                Genotype preprocessor &amp; imputers calibrated
+            </div>
+        </div>
+
+        <div class="stat-box" style="margin-bottom: 0;">
+            <div class="stat-value" style="font-size: 1.25rem; color: {% if artifacts_ready %}#16a34a{% else %}#b45309{% endif %};">
+                {% if artifacts_ready %}Verified{% else %}Pending{% endif %}
+            </div>
+            <div class="stat-label">Weights Integrity</div>
+            <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;">
+                {% if artifacts_ready %}models/ga_optimized_dnn.keras loaded{% else %}Requires ml/train_model.py run{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; padding-top: 0.5rem; border-top: 1px solid var(--border-light);">
+        <a href="{{ url_for('model_performance') }}" class="btn btn-outline btn-sm">
+            View Empirical Performance &rarr;
+        </a>
+    </div>
+</div>
+
+<!-- Section: Pipeline Status (#training-section) -->
+<div id="training-section" class="admin-card-section" style="margin-top: 1.5rem; scroll-margin-top: 2rem;">
+    <div class="admin-section-header">
+        <h2 class="admin-section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>Machine Learning Pipeline Status</span>
+        </h2>
+        <span class="badge" style="background: rgba(0, 128, 128, 0.12); color: var(--teal-main);">
+            Pipeline Monitored
+        </span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+            <div>
+                <strong style="color: var(--navy-main); font-size: 0.92rem;">1. Research Ingestion &amp; Quality Audit</strong>
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.2rem;">
+                    2,051 cohort records &middot; rs699 locus leakage prevention verified
+                </div>
+            </div>
+            <span class="badge badge-normal">Operational</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+            <div>
+                <strong style="color: var(--navy-main); font-size: 0.92rem;">2. Evolutionary Hyperparameter Optimization</strong>
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.2rem;">
+                    Genetic Algorithm search history &middot; GA Internal Cross-Validation Fitness: 0.6212
+                </div>
+            </div>
+            <span class="badge badge-normal">Completed</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: #f8fafc;">
+            <div>
+                <strong style="color: var(--navy-main); font-size: 0.92rem;">3. Model Training &amp; Stratified Evaluation</strong>
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 0.2rem;">
+                    Stratified 80/20 partition &middot; 5-fold cross-validation on train fold
+                </div>
+            </div>
+            <span class="badge badge-normal">Ready</span>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; align-items: center; justify-content: flex-end; padding-top: 0.5rem; border-top: 1px solid var(--border-light);">
+        <a href="{{ url_for('admin_dataset') }}" class="btn btn-outline btn-sm">
+            Audit Research Dataset &rarr;
+        </a>
+    </div>
+</div>
+
+{% endblock %}

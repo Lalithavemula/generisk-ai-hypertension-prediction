@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeneRisk AI &mdash; Hypertension Genetic Risk Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261106_large_text_v3">
+</head>
+<body class="public-body">
+
+    <!-- Flash Messages: displays login, logout, and other Flask notifications -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="max-width: 1100px; margin: 12px auto; padding: 0 20px;">
+                {% for category, message in messages %}
+                    <div
+                        role="alert"
+                        class="flash-message flash-{{ category }}"
+                        style="padding: 12px 16px; margin-bottom: 10px; border-radius: 8px; background: #12343b; color: #ffffff;"
+                    >
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Public Header -->
+    <header class="public-header">
+        <div class="public-header-container">
+            <a href="{{ url_for('landing') }}" class="brand-wrapper">
+                <div class="brand-logo-glow">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 15c6.667-6 13.333 0 20-6"></path>
+                        <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
+                        <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
+                        <path d="M17 6l-2.5-2.5"></path>
+                        <path d="M14 8l-1-1"></path>
+                        <path d="M7 18l2.5 2.5"></path>
+                    </svg>
+                </div>
+                <div class="brand-heading">
+                    <span class="brand-main-title">GeneRisk AI</span>
+                    <span class="brand-sub-title">Hypertension Genetic Risk Prediction</span>
+                </div>
+            </a>
+
+            <nav>
+                <ul class="public-nav-links">
+                    <li><a href="#hero">Home</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#research">Research &amp; Scope</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-auth-group">
+                {% if session.get('user') %}
+                    <a href="{{ url_for('dashboard') }}" class="btn-header-signup">Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-header-login">Sign In</a>
+                    <a href="{{ url_for('signup') }}" class="btn-header-signup">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Centered Hero Section -->
+    <section class="hero-section hero-centered-section" id="hero">
+        <!-- Subtle Low-Opacity Background DNA Motif -->
+        <div class="hero-dna-backdrop" aria-hidden="true">
+            <svg viewBox="0 0 1000 320" fill="none" xmlns="http://www.w3.org/2000/svg" class="hero-dna-bg-svg">
+                <defs>
+                    <linearGradient id="dnaWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#008080" stop-opacity="0.1"/>
+                        <stop offset="35%" stop-color="#00e5ff" stop-opacity="0.5"/>
+                        <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#008080" stop-opacity="0.1"/>
+                    </linearGradient>
+                    <linearGradient id="dnaWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0284c7" stop-opacity="0.1"/>
+                        <stop offset="35%" stop-color="#2dd4bf" stop-opacity="0.5"/>
+                        <stop offset="65%" stop-color="#00e5ff" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0.1"/>
+                    </linearGradient>
+                </defs>
+                <!-- Rungs / Base pairs -->
+                <line x1="120" y1="120" x2="120" y2="200" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.35"/>
+                <line x1="200" y1="90" x2="200" y2="230" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.45"/>
+                <line x1="280" y1="115" x2="280" y2="205" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.35"/>
+                <line x1="360" y1="155" x2="360" y2="165" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
+                <line x1="440" y1="115" x2="440" y2="205" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.35"/>
+                <line x1="520" y1="90" x2="520" y2="230" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.45"/>
+                <line x1="600" y1="115" x2="600" y2="205" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.35"/>
+                <line x1="680" y1="155" x2="680" y2="165" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
+                <line x1="760" y1="115" x2="760" y2="205" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.35"/>
+                <line x1="840" y1="90" x2="840" y2="230" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.45"/>
+
+                <!-- Sinusoidal Strands -->
+                <path d="M 40 160 Q 120 70 200 80 T 360 160 T 520 240 T 680 160 T 840 80 T 960 140" fill="none" stroke="url(#dnaWave1)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M 40 160 Q 120 250 200 240 T 360 160 T 520 80 T 680 160 T 840 240 T 960 180" fill="none" stroke="url(#dnaWave2)" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- Base nodes -->
+                <circle cx="200" cy="80" r="4.5" fill="#00e5ff" opacity="0.75"/>
+                <circle cx="200" cy="240" r="4.5" fill="#2dd4bf" opacity="0.75"/>
+                <circle cx="360" cy="160" r="5" fill="#ffffff" opacity="0.85"/>
+                <circle cx="520" cy="80" r="4.5" fill="#2dd4bf" opacity="0.75"/>
+                <circle cx="520" cy="240" r="4.5" fill="#00e5ff" opacity="0.75"/>
+                <circle cx="680" cy="160" r="5" fill="#ffffff" opacity="0.85"/>
+                <circle cx="840" cy="80" r="4.5" fill="#00e5ff" opacity="0.75"/>
+                <circle cx="840" cy="240" r="4.5" fill="#2dd4bf" opacity="0.75"/>
+            </svg>
+        </div>
+
+        <div class="hero-container hero-container-centered">
+            <div class="hero-content hero-content-centered">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    <span>AI-Powered Genetic Analysis &middot; Array 31 (2026) 101105</span>
+                </div>
+
+                <h1 class="hero-title hero-title-centered">
+                    Predict Hypertension Risk Through Genetic Analysis
+                </h1>
+
+                <p class="hero-description hero-description-centered">
+                    Explore genetic patterns using machine learning to investigate hypertension risk, with transparent evaluation and responsible reporting.
+                </p>
+
+                <div class="hero-cta-group hero-cta-centered">
+                    {% if session.get('user') %}
+                        <a href="{{ url_for('dashboard') }}" class="btn-hero-primary">Open Research Workspace &rarr;</a>
+                    {% else %}
+                        <a href="{{ url_for('signup') }}" class="btn-hero-primary">Get Started</a>
+                    {% endif %}
+                    <a href="#research" class="btn-hero-secondary">Explore Research</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features Section -->
+    <section class="features-section" id="features">
+        <div class="section-head-center">
+            <h2>Research-Grade Genetic Risk Architecture</h2>
+            <p>Designed for reproducibility, transparent evaluation, and responsible genetic risk research.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon-box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <h3>Genetic Algorithm Search</h3>
+                <p>Automated hyperparameter exploration searching layer topologies, dropout regularization rates, and learning rates to discover robust DNN configurations without manual guesswork.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <h3>Strict Leakage Prevention</h3>
+                <p>The target-defining locus <code>rs699</code> is strictly barred from all feature predictor matrices during ingestion, preprocessing, training, and inference to prevent artificial data leakage.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                </div>
+                <h3>Multi-Format Input Support</h3>
+                <p>Seamlessly accepts 23andMe and AncestryDNA raw TSV exports, tab-delimited SNP tables, standard CSV batches, or single-sample clinical form inputs.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon-box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 14 14"></polyline>
+                    </svg>
+                </div>
+                <h3>Honest Evaluation and Reporting</h3>
+                <p>Academic-grade validation reporting cross-validated ROC-AUC, sensitivity, specificity, and F1 metrics with transparent empty states when models are pending training.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="workflow-section-public" id="how-it-works">
+        <div class="section-head-center">
+            <h2>Three-Step Analytical Workflow</h2>
+            <p>From raw genomic variants to calibrated statistical risk categorization.</p>
+        </div>
+
+        <div class="workflow-steps-public">
+            <div class="step-box-public">
+                <div class="step-number-tag">01</div>
+                <h4>Input Genomic Data</h4>
+                <p>Upload a raw genotype file or enter major/minor alleles for candidate single-nucleotide polymorphisms across cardiovascular pathways.</p>
+            </div>
+
+            <div class="step-box-public">
+                <div class="step-number-tag">02</div>
+                <h4>Standardized Encoding</h4>
+                <p>Alleles are parsed, validated against the locus reference schema, and mapped into numerical representations with target safeguards enforced.</p>
+            </div>
+
+            <div class="step-box-public">
+                <div class="step-number-tag">03</div>
+                <h4>DNN-GA Inference</h4>
+                <p>The pre-trained Deep Neural Network outputs risk probabilities, binary classification thresholds, and explanatory SNP contribution breakdown.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Context & Disclaimer -->
+    <section class="features-section research-section" id="research">
+        <div class="public-disclaimer-wrapper">
+            <div class="public-disclaimer-box">
+                <h4 style="color: #ffffff; margin-bottom: 0.5rem; font-size: 1.05rem;">Research Context &amp; Medical Disclaimer</h4>
+                <p style="margin-bottom: 0.5rem;">
+                    This application is developed as a final-year academic engineering capstone implementing the computational pipeline described in:
+                </p>
+                <p style="color: #38bdf8; font-weight: 600; margin-bottom: 0.75rem;">
+                    “Optimizing deep neural network using genetic algorithm for hypertension risk prediction on mobile apps,” Array 31 (2026), Article 101105.
+                </p>
+                <p style="font-size: 0.94rem; color: #94a3b8; line-height: 1.6;">
+                    <strong>Non-Clinical Notice:</strong> The predictions produced by this software indicate mathematical classification into the dataset's genetic risk grouping based on the <code>rs699</code> target definition. They do <strong>not</strong> constitute a clinical diagnosis of essential hypertension, which requires repeated ambulatory or clinic blood pressure measurements by licensed medical professionals.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Public Footer -->
+    <footer class="public-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 GeneRisk AI &middot; Hypertension Genetic Risk Prediction System.</p>
+            <p style="margin-top: 0.4rem; color: #475569;">Final-Year Academic Research Project &middot; Array 31 (2026) 101105 Reproduction Framework.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

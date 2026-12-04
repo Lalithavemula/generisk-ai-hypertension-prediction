@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Bad Request (400) &mdash; GeneRisk AI{% endblock %}
+{% block breadcrumb %}Bad Request{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 4rem 1.5rem; max-width: 680px; margin: 2rem auto;">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+    </div>
+
+    <h1 style="color: #f59e0b; font-size: 2.75rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em;">400</h1>
+    <h2 style="color: #ffffff; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.75rem;">
+        Security Validation Failed
+    </h2>
+    <p style="color: #94a3b8; font-size: 1rem; line-height: 1.6; margin-bottom: 2rem; max-width: 520px; margin-left: auto; margin-right: auto;">
+        {{ message | default('The request was rejected due to a missing or invalid security token (CSRF). Please refresh the page and try again.', true) }}
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="font-size: 0.95rem; padding: 0.65rem 1.4rem;">
+            Return to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

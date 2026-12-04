@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Project Overview - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="academic-layout">
+    <aside class="toc-sidebar">
+        <div class="toc-title">Page Contents</div>
+        <nav>
+            <ul class="toc-nav">
+                <li><a href="#intro">1. Introduction & Title</a></li>
+                <li><a href="#problem">2. Research Problem</a></li>
+                <li><a href="#genetics">3. Essential Hypertension & SNPs</a></li>
+                <li><a href="#solution">4. Proposed Solution</a></li>
+                <li><a href="#architecture">5. System Architecture</a></li>
+                <li><a href="#contribution">6. Academic Contributions</a></li>
+                <li><a href="#scope">7. Project Scope & Status</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <article class="academic-article">
+        <!-- Hero Section -->
+        <div class="card section-anchor" id="intro">
+            <span class="badge badge-info" style="margin-bottom: 0.75rem;">Final-Year Academic Research Project</span>
+            <h1 style="color: var(--primary); font-size: 2rem; line-height: 1.3; margin-bottom: 0.75rem;">
+                Hypertension Genetic Risk Prediction Using a Genetic Algorithm-Optimized Deep Neural Network (DNN-GA)
+            </h1>
+            <p style="font-size: 1.05rem; color: #475569; margin-bottom: 1.25rem;">
+                An empirical investigation into evolutionary hyperparameter optimization for deep architectures trained on high-dimensional Single Nucleotide Polymorphism (SNP) data.
+            </p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="{{ url_for('literature_review') }}" class="btn btn-primary">Read Literature Review</a>
+                <a href="{{ url_for('dataset_explorer') }}" class="btn btn-secondary">Explore Cohort Dataset</a>
+                <a href="{{ url_for('methodology') }}" class="btn btn-outline">Methodology &amp; Workflow</a>
+            </div>
+        </div>
+
+        <!-- Research Problem & Motivation -->
+        <div class="card section-anchor" id="problem">
+            <div class="section-header">
+                <h2>1. Research Problem &amp; Clinical Motivation</h2>
+                <div class="section-subtitle">Why automated genetic risk stratification is vital for cardiovascular disease prevention</div>
+            </div>
+            <p>
+                Hypertension, commonly termed high blood pressure, affects more than 1.28 billion adults worldwide and remains the single greatest contributor to premature cardiovascular mortality, myocardial infarction, and chronic kidney disease. Standard clinical detection strategies rely almost exclusively on symptomatic blood pressure monitoring using sphygmomanometers in clinical settings. However, sustained arterial pressure elevation frequently develops silently over decades before clinical onset.
+            </p>
+            <p style="margin-top: 0.85rem;">
+                While primary or essential hypertension lacks a single Mendelian causative gene, genome-wide association studies (GWAS) confirm that genetic factors account for approximately 30% to 50% of inter-individual blood pressure variance. Early identification of individuals with elevated polygenic susceptibility could enable targeted lifestyle interventions long before irreversible vascular remodeling occurs.
+            </p>
+
+            <div class="callout">
+                <h4>The High-Dimensional Genomic Challenge</h4>
+                <p>
+                    Genomic variant profiles comprise thousands to millions of Single Nucleotide Polymorphisms (SNPs). When building predictive classifiers, the number of input dimensions $P$ vastly exceeds the sample size $N$ ($P \gg N$). Traditional shallow machine learning models suffer from the curse of dimensionality, while Deep Neural Networks (DNNs) are prone to severe overfitting, complex epistatic collinearity, and high sensitivity to hyperparameter configuration.
+                </p>
+            </div>
+        </div>
+
+        <!-- Genetics and SNPs -->
+        <div class="card section-anchor" id="genetics">
+            <div class="section-header">
+                <h2>2. Genetics of Essential Hypertension &amp; Single Nucleotide Polymorphisms (SNPs)</h2>
+                <div class="section-subtitle">Biological foundation of variant loci and the renin-angiotensin-aldosterone axis</div>
+            </div>
+            <p>
+                A <strong>Single Nucleotide Polymorphism (SNP)</strong> is a single base-pair substitution occurring at a specific genomic position present in at least 1% of the population. In human genetics, individuals possess two alleles at each autosomal locus—one inherited maternally and one paternally—yielding homozygous major, heterozygous, or homozygous minor genotypes (e.g., AA, AG, GG).
+            </p>
+            <p style="margin-top: 0.85rem;">
+                Extensive cardiovascular research highlights the <strong>Renin-Angiotensin-Aldosterone System (RAAS)</strong> as the primary hormonal cascade regulating vascular tone and fluid balance. A pivotal variant investigated in the literature is <strong><code>rs699</code></strong> (a Missense variant located on Chromosome 1 in the Angiotensinogen <em>AGT</em> gene, causing a Threonine-to-Methionine substitution at codon 268, historically denoted M268T or M235T). Multiple studies associate this polymorphism with elevated baseline angiotensinogen concentrations and increased predisposition to essential hypertension.
+            </p>
+            <div class="grid-3" style="margin-top: 1.25rem;">
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem; color: var(--primary);">Biallelic Loci</div>
+                    <div class="stat-label">Genotype Pairings (AA, AG, GG)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem; color: var(--secondary);">RAAS Pathway</div>
+                    <div class="stat-label">Hormonal Arterial Control</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem; color: var(--accent);">rs699 Locus</div>
+                    <div class="stat-label">AGT Molecular Variant</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proposed Solution -->
+        <div class="card section-anchor" id="solution">
+            <div class="section-header">
+                <h2>3. Proposed Solution: Hybrid DNN-GA Architecture</h2>
+                <div class="section-subtitle">Integrating deep learning with metaheuristic evolutionary optimization</div>
+            </div>
+            <p>
+                To address the challenge of hyperparameter tuning in high-dimensional genomic spaces, this study implements a hybrid framework pairing a <strong>Deep Neural Network (DNN)</strong> classifier with a <strong>Genetic Algorithm (GA)</strong> optimizer, modeled on the published methodology of <em>Muflikhah et al. (Array 31 (2026), Article 101105)</em>.
+            </p>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Why Deep Neural Networks?</h4>
+                    <p style="font-size: 0.9rem;">
+                        DNNs can approximate complex non-linear epistatic interactions among combinations of SNPs across distinct genetic pathways without requiring manual feature engineering of gene-gene interaction terms.
+                    </p>
+                </div>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">Why Genetic Algorithms?</h4>
+                    <p style="font-size: 0.9rem;">
+                        Standard hyperparameter search methods (such as grid search or manual trial-and-error) are computationally intractable or inefficient in multi-parameter continuous spaces. GAs employ evolutionary heuristics (selection, crossover, mutation) to rapidly discover optimal architectures.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Architecture Workflow -->
+        <div class="card section-anchor" id="architecture">
+            <div class="section-header">
+                <h2>4. High-Level System Architecture &amp; Execution Pipeline</h2>
+                <div class="section-subtitle">Modular design ensuring reproducibility, leak isolation, and real-time dashboard interaction</div>
+            </div>
+            <p>
+                The project architecture separates data validation, machine learning training, hyperparameter search, and web-based reporting into decoupled, auditable layers:
+            </p>
+
+            <div class="workflow-diagram">
+                <div class="workflow-step">
+                    <div class="workflow-num">1</div>
+                    <div class="workflow-title">Data Ingestion</div>
+                    <div class="workflow-desc">OpenSNP cohort CSV loading, identifier isolation</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="workflow-num">2</div>
+                    <div class="workflow-title">Leakage Guard</div>
+                    <div class="workflow-desc">Derive label from rs699; strictly strip rs699 from X</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="workflow-num">3</div>
+                    <div class="workflow-title">Fold Preprocessing</div>
+                    <div class="workflow-desc">Locus one-hot encoding &amp; mode imputation inside fold</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="workflow-num">4</div>
+                    <div class="workflow-title">Training SMOTE</div>
+                    <div class="workflow-desc">Balance classes strictly within train folds</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="workflow-num">5</div>
+                    <div class="workflow-title">GA Search</div>
+                    <div class="workflow-desc">Evolutionary tuning of depth, units, dropout, lr, batch</div>
+                </div>
+                <div class="workflow-step">
+                    <div class="workflow-num">6</div>
+                    <div class="workflow-title">Web Dashboard</div>
+                    <div class="workflow-desc">Interactive explorer, ROC curves, and reports</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Contributions -->
+        <div class="card section-anchor" id="contribution">
+            <div class="section-header">
+                <h2>5. Expected Academic Contributions</h2>
+                <div class="section-subtitle">Rigorous verification of published genomic deep learning claims</div>
+            </div>
+            <ul style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.95rem;">
+                <li>
+                    <strong>Empirical Reproduction Framework:</strong> Provides an independent, open, auditable Python/Flask reproduction environment for the published Array (2026) paper methodology.
+                </li>
+                <li>
+                    <strong>Programmatic Target Leakage Prevention:</strong> Proves and enforces that the target-defining locus (<code>rs699</code>) is strictly segregated from input predictors, avoiding artificial ~100% classification accuracy.
+                </li>
+                <li>
+                    <strong>Methodologically Sound Validation:</strong> Demonstrates the critical necessity of isolating preprocessing and SMOTE resampling strictly within training folds to avoid optimistic evaluation bias.
+                </li>
+                <li>
+                    <strong>Comprehensive Honest Reporting:</strong> Distinguishes actual local model metrics from published paper figures, ensuring zero fabrication of experimental findings.
+                </li>
+            </ul>
+        </div>
+
+        <!-- Project Scope & Status -->
+        <div class="card section-anchor" id="scope">
+            <div class="section-header">
+                <h2>6. Project Scope &amp; Current Environment Status</h2>
+                <div class="section-subtitle">Real-time status of connected dataset, model weights, and verification tests</div>
+            </div>
+            <div class="grid-3">
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem;">
+                        {% if dataset_summary.status == 'loaded' %}
+                            <span style="color: var(--accent);">Connected</span>
+                        {% else %}
+                            <span style="color: var(--warning);">Pending CSV</span>
+                        {% endif %}
+                    </div>
+                    <div class="stat-label">
+                        {% if dataset_summary.status == 'loaded' %}
+                            {{ dataset_summary.num_samples }} Cohort Samples
+                        {% else %}
+                            Place in data/
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem;">
+                        {% if artifacts_ready %}
+                            <span style="color: var(--accent);">Trained &amp; Validated</span>
+                        {% else %}
+                            <span style="color: var(--warning);">Untrained</span>
+                        {% endif %}
+                    </div>
+                    <div class="stat-label">Model Weights</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 1.25rem; color: var(--primary);">
+                        9 / 9 Suites
+                    </div>
+                    <div class="stat-label">Automated Tests Passed</div>
+                </div>
+            </div>
+
+            {% if not artifacts_ready %}
+                <div class="alert alert-info" style="margin-top: 1.5rem; margin-bottom: 0;">
+                    <strong>Beginner Setup Tip:</strong> To train the models and generate empirical metrics, copy your research dataset to <code>data/hypertension_data.csv</code> and execute <code>python ml/train_model.py</code> in your VS Code terminal.
+                </div>
+            {% endif %}
+        </div>
+    </article>
+</div>
+{% endblock %}

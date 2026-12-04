@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; padding: 3rem 1.5rem;">
+    <h1 style="color: var(--primary); font-size: 3rem; margin-bottom: 0.5rem;">404</h1>
+    <h2 style="color: var(--text-muted); font-size: 1.25rem; font-weight: 500; margin-bottom: 1.5rem;">
+        The requested research page was not found.
+    </h2>
+    <a href="{{ url_for('landing') }}" class="btn btn-primary">Return to Homepage</a>
+</div>
+{% endblock %}

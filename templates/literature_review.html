@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Literature Review - Hypertension Genetic Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="academic-layout">
+    <aside class="toc-sidebar">
+        <div class="toc-title">Literature Review</div>
+        <nav>
+            <ul class="toc-nav">
+                <li><a href="#base-paper">1. The Base Research Paper</a></li>
+                <li><a href="#paper-objective">2. Stated Objective &amp; Rationale</a></li>
+                <li><a href="#dnn-ga">3. The DNN-GA Approach</a></li>
+                <li><a href="#companion-paper">4. Companion HIR 2025 Study</a></li>
+                <li><a href="#research-gaps">5. Identified Research Gaps</a></li>
+                <li><a href="#distinction">6. Base Paper vs. Our Project</a></li>
+                <li><a href="#comparative-table">7. Comparative Study Matrix</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <article class="academic-article">
+        <!-- Base Paper Details -->
+        <div class="card section-anchor" id="base-paper">
+            <span class="badge badge-info" style="margin-bottom: 0.75rem;">Primary Academic Citation</span>
+            <h1 style="color: var(--primary); font-size: 1.85rem; margin-bottom: 0.75rem;">
+                Academic Literature Review &amp; Theoretical Background
+            </h1>
+            <p style="font-size: 1rem; color: #475569; margin-bottom: 1.25rem;">
+                Critical analysis of machine learning frameworks for hypertension risk stratification on high-dimensional genomic variant datasets.
+            </p>
+
+            <div class="callout" style="border-left-color: var(--secondary);">
+                <h4 style="color: var(--secondary);">Primary Foundational Paper</h4>
+                <p>
+                    <strong>Citation:</strong> L. Muflikhah, W. K. Wardhana, T. N. Fatyanosa, R. S. Perdana, H. Ratnawati, N. Widodo, and S. Solimun, 
+                    <em>"Optimizing deep neural network using genetic algorithm for hypertension risk prediction on mobile apps,"</em> 
+                    <strong>Array</strong>, Volume 31, September 2026, Article 101105. 
+                    <br><span style="font-size: 0.85rem; color: var(--text-muted);">DOI: 10.1016/j.array.2026.101105 &middot; Published by Elsevier</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Paper Objective -->
+        <div class="card section-anchor" id="paper-objective">
+            <div class="section-header">
+                <h2>1. Stated Objectives &amp; Core Motivation of the Base Paper</h2>
+                <div class="section-subtitle">Automating hyperparameter optimization for lightweight edge and mobile inference</div>
+            </div>
+            <p>
+                In the base study, Muflikhah et al. set out to overcome two fundamental hurdles in bioinformatics and mobile health (mHealth):
+            </p>
+            <ol style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem;">
+                <li>
+                    <strong>Arbitrary Manual Tuning:</strong> Traditional Deep Neural Network design involves manual trial-and-error to select the number of hidden layers, neuron counts, regularization parameters, and learning rates. On high-dimensional SNP datasets, suboptimal configurations lead rapidly to either underfitting or memorization of noise.
+                </li>
+                <li>
+                    <strong>Deployment on Mobile Architectures:</strong> While high-capacity ensemble models (like random forests or gradient boosted trees with thousands of estimators) can achieve high predictive scores, their parameter footprints and memory consumption create deployment bottlenecks on resource-constrained mobile devices. The authors demonstrated that a compact, GA-optimized DNN could be serialized efficiently into <strong>TensorFlow Lite (TFLite)</strong> format for mobile runtime inference.
+                </li>
+            </ol>
+        </div>
+
+        <!-- The DNN-GA Approach -->
+        <div class="card section-anchor" id="dnn-ga">
+            <div class="section-header">
+                <h2>2. The DNN-GA Hybrid Optimization Paradigm</h2>
+                <div class="section-subtitle">How evolutionary computation navigates the neural architectural search space</div>
+            </div>
+            <p>
+                A Genetic Algorithm is an evolutionary metaheuristic inspired by Charles Darwin's principle of natural selection. In the context of Deep Neural Networks, the GA treats candidate hyperparameter combinations as individual <em>chromosomes</em> within an evolving <em>population</em>:
+            </p>
+            <div class="grid-2" style="margin-top: 1rem;">
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--primary);">Chromosome Representation</h4>
+                    <p style="font-size: 0.9rem;">
+                        Each chromosome is encoded as a multi-gene vector containing discrete and continuous parameters: hidden layer count ($L \in [1, 4]$), neuron density per layer ($U \in \{16, 32, 64, 128, 256\}$), dropout rate ($\rho \in [0.0, 0.5]$), learning rate ($\eta \in [10^{-4}, 10^{-2}]$), and mini-batch size ($B \in \{16, 32, 64, 128\}$).
+                    </p>
+                </div>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--secondary);">Fitness Function &amp; Selection</h4>
+                    <p style="font-size: 0.9rem;">
+                        The fitness of each candidate chromosome is evaluated via Stratified Cross-Validation on the training partition. Tournament selection picks the highest-performing models for reproduction, uniform crossover combines architectural genes from parent pairs, and random mutation introduces diversity to escape local minima.
+                    </p>
+                </div>
+            </div>
+            <p style="margin-top: 1rem;">
+                The base paper reported that the GA-optimized DNN achieved a cross-validated accuracy of <strong>95.63 &plusmn; 1.18%</strong>, a precision of <strong>95.45%</strong>, an F1-score of <strong>95.32 &plusmn; 1.17%</strong>, and an ROC-AUC of <strong>0.982 &plusmn; 0.010</strong>, statistically outperforming unoptimized baseline networks.
+            </p>
+        </div>
+
+        <!-- Companion Study -->
+        <div class="card section-anchor" id="companion-paper">
+            <div class="section-header">
+                <h2>3. The Companion 2025 Healthcare Informatics Research (HIR) Study</h2>
+                <div class="section-subtitle">Investigating feature selection benchmarks on the same OpenSNP cohort</div>
+            </div>
+            <p>
+                To understand the provenance of the 2,051-sample OpenSNP cohort, our research analyzed the preliminary study published by the same research group:
+            </p>
+            <div class="callout">
+                <h4>Companion Study Details</h4>
+                <p>
+                    <strong>Citation:</strong> L. Muflikhah, T. N. Fatyanosa, N. Widodo, R. S. Perdana, Solimun, and H. Ratnawati,
+                    <em>"Feature Selection for Hypertension Risk Prediction Using XGBoost on Single Nucleotide Polymorphism Data,"</em>
+                    <strong>Healthcare Informatics Research (HIR)</strong>, 2025; 31(1): 16–22.
+                    <br><span style="font-size: 0.85rem; color: var(--text-muted);">PMCID: PMC11854617 &middot; DOI: 10.4258/hir.2025.31.1.16</span>
+                </p>
+            </div>
+            <p>
+                In this companion paper, the authors benchmarked multiple automatic and manual feature selection methods:
+            </p>
+            <ul style="margin-left: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.92rem; margin-top: 0.5rem;">
+                <li><strong>Manual FourSNPs Benchmark:</strong> Evaluated 4 published loci (<code>rs995322</code>, <code>rs17249754</code>, <code>rs1378942</code>, <code>rs12945290</code>) &rarr; Achieved 68.62% accuracy, AUC 0.4998.</li>
+                <li><strong>GWAS Benchmark:</strong> Evaluated 18 loci identified in Northern Han Chinese GWAS literature &rarr; Achieved 64.77% accuracy, AUC 0.5317.</li>
+                <li><strong>TenSNPs Benchmark:</strong> Evaluated top 10 ranked loci &rarr; Achieved 64.82% accuracy, AUC 0.4960.</li>
+                <li><strong>AllSNPs (19,697 loci):</strong> Achieved 96.25% accuracy.</li>
+                <li><strong>XGBoost Feature Selection:</strong> Identified 292 optimal SNP markers, achieving 98.00% accuracy and F1-score of 98.55%.</li>
+            </ul>
+        </div>
+
+        <!-- Research Gaps -->
+        <div class="card section-anchor" id="research-gaps">
+            <div class="section-header">
+                <h2>4. Identified Research Gaps in Existing Literature</h2>
+                <div class="section-subtitle">Critical scientific limitations requiring rigorous methodological attention</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border-left: 4px solid var(--danger);">
+                    <h4 style="color: var(--danger);">Gap 1: Target Definition vs. Clinical Diagnosis</h4>
+                    <p style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        In both papers, the target risk label was mathematically derived from the genotype of <code>rs699</code> (TT/AA = 0, others = 1). Many computational literature reproductions incorrectly describe this target as "clinically confirmed hypertension." In reality, it represents genetic grouping at a single locus in public crowd-sourced data, not physician-verified blood pressure measurements.
+                    </p>
+                </div>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border-left: 4px solid var(--warning);">
+                    <h4 style="color: var(--warning);">Gap 2: Risk of Catastrophic Target Leakage</h4>
+                    <p style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        Because the binary class is generated directly from <code>rs699</code>, any model that retains <code>rs699</code> in the feature matrix will exhibit trivial circular learning, predicting the target with near 100% accuracy while learning zero biologically meaningful polygenic patterns. Strict programmatic exclusion is essential.
+                    </p>
+                </div>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-sm); border-left: 4px solid var(--primary);">
+                    <h4 style="color: var(--primary);">Gap 3: Resampling Isolation &amp; Preprocessing Leakage</h4>
+                    <p style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        Applying SMOTE to an entire dataset before cross-validation generates synthetic samples informed by validation points, causing severe optimistic bias. Resampling and mode imputation must be strictly encapsulated within each training partition.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distinction Table -->
+        <div class="card section-anchor" id="distinction">
+            <div class="section-header">
+                <h2>5. Distinguishing Verified Base Paper Elements from Our Project Extensions</h2>
+                <div class="section-subtitle">Transparent scholarly boundary between the published works and our implementation</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Original Base Paper (Array 2026)</th>
+                            <th>Our Implementation &amp; Extension</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Model Architecture</strong></td>
+                            <td>Deep Neural Network optimized via GA</td>
+                            <td>Keras DNN builder + full custom Python GA with tournament elitism</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Target Derivation</strong></td>
+                            <td><code>rs699</code> genotype grouping (TT/AA vs others)</td>
+                            <td>Verified <code>rs699</code> rule + programmatic leakage assertion</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deployment Target</strong></td>
+                            <td>Android mobile app via TensorFlow Lite</td>
+                            <td>Full-stack research dashboard (Flask, interactive Chart.js, PDF reports)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Resampling Protocol</strong></td>
+                            <td>SMOTE applied to training folds</td>
+                            <td>Strict fold-level SMOTE with automated k-neighbor safeguards</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Schema Validation</strong></td>
+                            <td>Manual / script-based preprocessing</td>
+                            <td>Automated schema inspector for OpenSNP/23andMe/Ancestry CSVs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reproducibility</strong></td>
+                            <td>Published empirical metrics (95.63% acc)</td>
+                            <td>Zero-fabrication architecture: local metrics computed only from actual trained weights</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Comparative Study Matrix -->
+        <div class="card section-anchor" id="comparative-table">
+            <div class="section-header">
+                <h2>6. Comparative Matrix of Literature Methodologies</h2>
+                <div class="section-subtitle">Summary of machine learning strategies for genomic hypertension classification</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Study</th>
+                            <th>Cohort Source</th>
+                            <th>Features Used</th>
+                            <th>Algorithm</th>
+                            <th>Reported Accuracy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Lim et al. (2015) [PLoS One]</strong></td>
+                            <td>Korean Genome Study</td>
+                            <td>4 manual SNPs (FourSNPs)</td>
+                            <td>Logistic Genetic Risk Score</td>
+                            <td>~68.6% (AUC ~0.50)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Li et al. (2019) [Int J Med Sci]</strong></td>
+                            <td>Northern Han Chinese</td>
+                            <td>18 GWAS SNPs</td>
+                            <td>Multivariable Logistic Reg.</td>
+                            <td>~64.8% (AUC ~0.53)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Muflikhah et al. (2025) [HIR]</strong></td>
+                            <td>OpenSNP (2,052 samples)</td>
+                            <td>292 XGBoost-selected SNPs</td>
+                            <td>XGBoost Classifier</td>
+                            <td>98.00% (F1: 98.55%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Muflikhah et al. (2026) [Array]</strong></td>
+                            <td>OpenSNP (2,051 samples)</td>
+                            <td>4,586 SNP features</td>
+                            <td>GA-Optimized DNN</td>
+                            <td>95.63 &plusmn; 1.18% (AUC: 0.982)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>This Project Platform</strong></td>
+                            <td>OpenSNP Research CSV</td>
+                            <td>Fitted SNP panel ($P$ loci)</td>
+                            <td>DNN-GA Reproduction Pipeline</td>
+                            <td><em>Calculated locally from user dataset</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}

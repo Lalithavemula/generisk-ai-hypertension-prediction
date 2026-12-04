@@ -1,0 +1,372 @@
+
+{% extends "base.html" %}
+
+{% block title %}Model Performance{% endblock %}
+{% block breadcrumb %}Empirical Performance{% endblock %}
+
+{% block content %}
+<div class="card" style="border-left: 4px solid var(--teal-main);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;">
+                <span class="badge badge-info">Section 4 · Model Performance</span>
+                <span class="badge badge-normal">Empirical Evaluation</span>
+            </div>
+            <h1 style="color:var(--navy-main);font-size:1.5rem;line-height:1.25;margin-bottom:.35rem;">
+                Empirical Model Performance &amp; Evaluation
+            </h1>
+            <p style="font-size:.88rem;color:var(--text-muted);max-width:820px;">
+                Held-out test results and five-fold stratified cross-validation
+                for the Baseline DNN and GA-Optimized DNN.
+            </p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-sm">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="card" style="border-left: 4px solid #0ea5e9;">
+    <div class="card-title">
+        <span>Current Base-Paper-Mode Experiment (Preliminary Research Results)</span>
+        <span class="badge badge-info">Untouched 411-Sample Holdout</span>
+    </div>
+
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:1rem;">
+        Side-by-side comparison using <code>one_hot</code> encoding, <code>chi2</code> top-500 feature selection,
+        fold-isolated <code>SMOTE</code>, and <code>val_auc</code> early stopping. Both models were evaluated on the
+        <strong>same untouched 411-sample holdout</strong> (284 Case, 127 Control), with validation thresholds
+        selected from <strong>training-only out-of-fold predictions</strong> (<code>cv_oof_youden_j</code>).
+    </p>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Base-Paper-Mode GA-DNN</th>
+                    <th>Matched Baseline Control</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Holdout Accuracy</strong></td>
+                    <td><strong>65.94%</strong></td>
+                    <td>63.75%</td>
+                </tr>
+                <tr>
+                    <td><strong>ROC-AUC</strong></td>
+                    <td><strong>0.6194</strong></td>
+                    <td>0.5926</td>
+                </tr>
+                <tr>
+                    <td><strong>Case Precision</strong></td>
+                    <td><strong>73.84%</strong></td>
+                    <td>73.68%</td>
+                </tr>
+                <tr>
+                    <td><strong>Case Recall (Sensitivity)</strong></td>
+                    <td><strong>78.52%</strong></td>
+                    <td>73.94%</td>
+                </tr>
+                <tr>
+                    <td><strong>Case F1-Score</strong></td>
+                    <td><strong>0.7611</strong></td>
+                    <td>0.7381</td>
+                </tr>
+                <tr>
+                    <td><strong>Control Specificity</strong></td>
+                    <td>37.80%</td>
+                    <td><strong>40.94%</strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Validation Threshold</strong></td>
+                    <td><code>0.8701</code></td>
+                    <td><code>0.4238</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p style="font-size:.82rem;color:var(--text-muted);margin-top:.85rem;">
+        <strong>Benchmark &amp; Disclaimer:</strong> Majority-class accuracy on this holdout set is
+        <strong>69.10%</strong> (284 / 411), so <strong>both models remain below that benchmark</strong>.
+        These are preliminary research results, not clinically validated predictions.
+    </p>
+
+    <div class="table-responsive" style="margin-top:1rem;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Base-Paper-Mode GA-DNN (Threshold 0.8701)</th>
+                    <th>Predicted Control</th>
+                    <th>Predicted Case</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Actual Control</strong></td>
+                    <td>48</td>
+                    <td>79</td>
+                </tr>
+                <tr>
+                    <td><strong>Actual Case</strong></td>
+                    <td>61</td>
+                    <td>223</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if not artifacts_ready or not metrics
+      or not metrics.get('ga_optimized_dnn')
+      or not metrics.get('ga_optimized_dnn', {}).get('overall_metrics') %}
+
+<div class="empty-state-box">
+    <h3 class="empty-state-title">Empirical Metrics Unavailable</h3>
+    <p class="empty-state-desc">
+        Evaluation results or trained model artifacts are unavailable.
+        Train and evaluate the model before viewing results.
+    </p>
+</div>
+
+{% else %}
+
+{% set ga = metrics.get('ga_optimized_dnn', {}) %}
+{% set base = metrics.get('baseline_dnn', {}) %}
+{% set test = ga.get('overall_metrics', {}) %}
+{% set cv = ga.get('cv_summary', {}) %}
+
+<div class="grid-2">
+    <div class="card">
+        <h3 class="card-title">Historical / Separate Earlier Experiment — ROC Curve</h3>
+        <div style="height:270px;position:relative;">
+            <canvas id="perfRocChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Historical / Separate Earlier Experiment — GA Optimization History</h3>
+        <div style="height:270px;position:relative;">
+            <canvas id="perfGaChart"></canvas>
+        </div>
+        <p id="gaHistoryMessage"
+           style="font-size:.85rem;color:var(--text-muted);margin-top:.75rem;"
+           role="status"></p>
+    </div>
+</div>
+
+{% if test.get('confusion_matrix') %}
+<div class="card">
+    <div class="card-title">
+        <span>Historical / Separate Earlier Experiment — Held-Out Test Confusion Matrix</span>
+        <span class="badge badge-normal">Historical</span>
+    </div>
+    {% set cm = test.get('confusion_matrix', {}) %}
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Actual / Predicted</th>
+                    <th>Control (0)</th>
+                    <th>Case (1)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Control (0)</td>
+                    <td>{{ cm.get('true_negative', 'N/A') }}</td>
+                    <td>{{ cm.get('false_positive', 'N/A') }}</td>
+                </tr>
+                <tr>
+                    <td>Case (1)</td>
+                    <td>{{ cm.get('false_negative', 'N/A') }}</td>
+                    <td>{{ cm.get('true_positive', 'N/A') }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<p style="font-size:.8rem;color:var(--text-muted);margin:1rem 0;">
+    Research note: these results represent dataset classification performance,
+    not a clinically validated diagnosis or calibrated medical risk probability.
+</p>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+{% if metrics and artifacts_ready %}
+<script>
+(function () {
+    const rocCanvas = document.getElementById('perfRocChart');
+    const gaCanvas = document.getElementById('perfGaChart');
+    const message = document.getElementById('gaHistoryMessage');
+
+    if (typeof Chart === 'undefined') {
+        if (message) {
+            message.textContent = 'Chart library is unavailable.';
+        }
+        return;
+    }
+
+    // Use the GA model's held-out test ROC curve.
+    const gaRoc = {{
+        metrics.get('ga_optimized_dnn', {})
+        .get('overall_metrics', {})
+        .get('roc_curve', []) | tojson
+    }};
+
+    if (rocCanvas && gaRoc.length) {
+        new Chart(rocCanvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                datasets: [
+                    {
+                        label: 'GA-Optimized DNN — Test Set',
+                        data: gaRoc.map(p => ({
+                            x: p.fpr,
+                            y: p.tpr
+                        })),
+                        borderColor: '#008080',
+                        borderWidth: 2.5,
+                        pointRadius: 0,
+                        fill: false
+                    },
+                    {
+                        label: 'Random Guess',
+                        data: [
+                            {x: 0, y: 0},
+                            {x: 1, y: 1}
+                        ],
+                        borderColor: '#94a3b8',
+                        borderDash: [5, 5],
+                        borderWidth: 1.5,
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        min: 0,
+                        max: 1,
+                        title: {
+                            display: true,
+                            text: 'False Positive Rate'
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 1,
+                        title: {
+                            display: true,
+                            text: 'True Positive Rate'
+                        }
+                    }
+                }
+            }
+        });
+    } else if (rocCanvas && message) {
+        message.textContent =
+            'No held-out test ROC curve is available.';
+    }
+
+    const gaHistory = {{
+        (ga_history.get('history', []) if ga_history else []) | tojson
+    }};
+
+    if (!gaCanvas) return;
+
+    if (!Array.isArray(gaHistory) || gaHistory.length === 0) {
+        if (message) {
+            message.textContent =
+                'No GA generation history is available.';
+        }
+        return;
+    }
+
+    const validHistory = gaHistory.filter(g =>
+        Number.isFinite(Number(g.generation)) &&
+        Number.isFinite(Number(g.best_fitness)) &&
+        Number.isFinite(Number(g.mean_fitness))
+    );
+
+    if (!validHistory.length) {
+        if (message) {
+            message.textContent =
+                'GA history exists but has an unexpected format.';
+        }
+        return;
+    }
+
+    new Chart(gaCanvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: validHistory.map(
+                g => 'Gen ' + g.generation
+            ),
+            datasets: [
+                {
+                    label: 'Best Fitness',
+                    data: validHistory.map(
+                        g => Number(g.best_fitness)
+                    ),
+                    borderColor: '#008080',
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    fill: false
+                },
+                {
+                    label: 'Mean Fitness',
+                    data: validHistory.map(
+                        g => Number(g.mean_fitness)
+                    ),
+                    borderColor: '#64748b',
+                    borderDash: [4, 4],
+                    borderWidth: 1.8,
+                    pointRadius: 3,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 1,
+                    title: {
+                        display: true,
+                        text: 'Cross-Validated Fitness'
+                    }
+                }
+            }
+        }
+    });
+
+    if (message) {
+        message.textContent =
+            'Showing ' + validHistory.length +
+            ' generations from the saved optimization history.';
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}
