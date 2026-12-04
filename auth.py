@@ -31,6 +31,7 @@ def _normalize_user(user: Dict[str, Any], email_key: str) -> Dict[str, Any]:
         "password_hash": user.get("password_hash", ""),
         "role": user.get("role", "user"),
         "is_active": bool(user.get("is_active", True)),
+        "admin_request_status": user.get("admin_request_status", "none"),
         "created_at": user.get("created_at", LEGACY_DEFAULT_CREATED_AT),
     }
 
@@ -229,3 +230,80 @@ def set_user_role(email: str, role: str) -> Tuple[bool, str]:
     users[email_clean]["role"] = role
     _save_users(users)
     return True, f"Role for {email_clean} updated to '{role}'."
+
+
+def request_admin_user(
+    email: str,
+    password: str,
+    name: str,
+) -> Tuple[bool, str]:
+    """
+    Register a new user with a pending admin access request.
+    The account is created with role='user' and admin_request_status='pending'
+    until an existing active admin approves it.
+    """
+    email_clean = email.strip().lower()
+    if not email_clean or "@" not in email_clean:
+        return False, "A valid email address is required."
+    if not password or len(password) < 6:
+        return False, "Password must be at least 6 characters."
+    if not name or not name.strip():
+        return False, "Name is required."
+
+    users = _load_users()
+    if email_clean in users:
+        return False, "An account with this email address already exists."
+
+    hashed = generate_password_hash(password)
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    users[email_clean] = {
+        "email": email_clean,
+        "name": name.strip(),
+        "password_hash": hashed,
+        "role": "user",
+        "is_active": True,
+        "admin_request_status": "pending",
+        "created_at": now_iso,
+    }
+    _save_users(users)
+    return True, "Account created with pending admin access request."
+
+
+def get_pending_admin_requests() -> List[Dict[str, Any]]:
+    """Return all sanitized user records with a pending admin access request."""
+    users = _load_users()
+    pending = [
+        _sanitize_user(u)
+        for u in users.values()
+        if u.get("admin_request_status") == "pending"
+    ]
+    pending.sort(key=lambda u: u.get("created_at", ""))
+    return pending
+
+
+def approve_admin_request(email: str) -> Tuple[bool, str]:
+    """Approve a pending admin access request, granting role='admin'."""
+    email_clean = email.strip().lower()
+    users = _load_users()
+    if email_clean not in users:
+        return False, f"User '{email}' not found."
+
+    users[email_clean]["role"] = "admin"
+    users[email_clean]["is_active"] = True
+    users[email_clean]["admin_request_status"] = "approved"
+    _save_users(users)
+    return True, f"Admin access approved for {email_clean}."
+
+
+def deny_admin_request(email: str) -> Tuple[bool, str]:
+    """Deny a pending admin access request, keeping role='user'."""
+    email_clean = email.strip().lower()
+    users = _load_users()
+    if email_clean not in users:
+        return False, f"User '{email}' not found."
+
+    users[email_clean]["role"] = "user"
+    users[email_clean]["admin_request_status"] = "denied"
+    _save_users(users)
+    return True, f"Admin access request denied for {email_clean}."

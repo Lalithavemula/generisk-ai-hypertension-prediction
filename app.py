@@ -607,6 +607,7 @@ def signup():
             "confirm_password",
             "",
         )
+        request_admin = request.form.get("request_admin") == "1"
 
         if not name or not email or not password:
             flash(
@@ -644,11 +645,18 @@ def signup():
                 email=email,
             )
 
-        success, message = auth.register_user(
-            email,
-            password,
-            name,
-        )
+        if request_admin:
+            success, message = auth.request_admin_user(
+                email,
+                password,
+                name,
+            )
+        else:
+            success, message = auth.register_user(
+                email,
+                password,
+                name,
+            )
 
         if success:
             session.clear()
@@ -658,10 +666,16 @@ def signup():
                 "role": "user",
             }
 
-            flash(
-                "Your GeneRisk AI research account has been created!",
-                "success",
-            )
+            if request_admin:
+                flash(
+                    "Your account was created and your Admin Access request is pending approval by an existing administrator.",
+                    "info",
+                )
+            else:
+                flash(
+                    "Your GeneRisk AI research account has been created!",
+                    "success",
+                )
 
             return redirect(url_for("dashboard"))
 
@@ -1110,11 +1124,44 @@ def admin_users():
         "admin/users.html",
         users=filtered,
         user_counts=user_counts,
+        pending_admin_requests=auth.get_pending_admin_requests(),
         search_query=query,
         role_filter=role_filter,
         status_filter=status_filter,
         current_user=session.get("user"),
     )
+
+
+@app.route("/admin/users/approve-admin", methods=["POST"])
+@admin_required
+@admin_csrf_required
+def admin_approve_admin_request():
+    """Approve a pending admin access request."""
+    email = request.form.get("email", "").strip().lower()
+    target_user = auth.get_user_by_email(email, sanitized=True)
+    if not target_user:
+        flash(f"User '{email}' not found.", "danger")
+        return redirect(url_for("admin_users"))
+
+    success, msg = auth.approve_admin_request(email)
+    flash(msg, "success" if success else "danger")
+    return redirect(url_for("admin_users"))
+
+
+@app.route("/admin/users/deny-admin", methods=["POST"])
+@admin_required
+@admin_csrf_required
+def admin_deny_admin_request():
+    """Deny a pending admin access request, keeping researcher role."""
+    email = request.form.get("email", "").strip().lower()
+    target_user = auth.get_user_by_email(email, sanitized=True)
+    if not target_user:
+        flash(f"User '{email}' not found.", "danger")
+        return redirect(url_for("admin_users"))
+
+    success, msg = auth.deny_admin_request(email)
+    flash(msg, "info" if success else "danger")
+    return redirect(url_for("admin_users"))
 
 
 @app.route("/admin/users/role", methods=["POST"])

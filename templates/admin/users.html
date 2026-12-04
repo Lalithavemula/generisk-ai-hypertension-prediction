@@ -94,6 +94,52 @@
     </div>
 </div>
 
+<!-- Pending Admin Access Requests -->
+{% if pending_admin_requests %}
+<div class="card" style="border-left: 4px solid #f59e0b; margin-bottom: 1.5rem;">
+    <div class="card-title">
+        <span>Pending Admin Access Requests</span>
+        <span class="badge badge-warning">{{ pending_admin_requests|length }} Pending</span>
+    </div>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+        These accounts requested administrator privileges during signup. They remain standard researchers until approved by an active administrator.
+    </p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Requested</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in pending_admin_requests %}
+                <tr>
+                    <td><strong>{{ req.name }}</strong></td>
+                    <td>{{ req.email }}</td>
+                    <td>{{ req.created_at }}</td>
+                    <td style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <form method="POST" action="{{ url_for('admin_approve_admin_request') }}" style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="email" value="{{ req.email }}">
+                            <button type="submit" class="btn btn-primary btn-sm">Approve Admin</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_deny_admin_request') }}" style="display: inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="email" value="{{ req.email }}">
+                            <button type="submit" class="btn btn-outline btn-sm">Deny Request</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
 <!-- Search & Filter Controls Card -->
 <div class="card" style="padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;">
     <form method="GET" action="{{ url_for('admin_users') }}" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">

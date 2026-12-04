@@ -109,6 +109,18 @@
                     </div>
                 </div>
 
+                <div class="form-group" style="margin-top: 0.75rem;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.55rem; cursor: pointer; font-size: 0.88rem; color: #334155;">
+                        <input type="checkbox" id="request_admin" name="request_admin" value="1" {% if request_admin %}checked{% endif %} style="margin-top: 0.2rem;">
+                        <span>
+                            <strong>Request Admin Access</strong><br>
+                            <span style="font-size: 0.78rem; color: #64748b;">
+                                Saved as pending. Admin privileges are granted only after an existing active administrator approves your request.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
                 <button type="submit" class="btn-auth-submit">Register and Enter Workspace</button>
             </form>
 
