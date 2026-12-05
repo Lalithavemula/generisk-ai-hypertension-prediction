@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 
 from flask import (
     Flask,
+    abort,
     render_template,
     request,
     jsonify,
@@ -688,6 +689,53 @@ def signup():
         )
 
     return render_template("signup.html")
+
+
+@app.route("/setup-admin", methods=["GET", "POST"])
+def setup_initial_admin():
+    """One-time initial-admin setup route, disabled unless INITIAL_ADMIN_SETUP_KEY is set and no active admin exists."""
+    setup_key = os.environ.get("INITIAL_ADMIN_SETUP_KEY", "").strip()
+    if len(setup_key) < 16 or auth.count_active_admins() > 0:
+        abort(404)
+
+    if request.method == "POST":
+        if not validate_csrf_token(request.form.get("csrf_token", "")):
+            abort(403)
+
+        submitted_key = request.form.get("setup_key", "").strip()
+        if not submitted_key or not secrets.compare_digest(submitted_key, setup_key):
+            flash("Invalid setup key.", "danger")
+            return render_template(
+                "setup_admin.html",
+                name=request.form.get("name", "").strip(),
+                email=request.form.get("email", "").strip(),
+            ), 403
+
+        if auth.count_active_admins() > 0:
+            abort(404)
+
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not name or not email or len(password) < 6:
+            flash("Valid name, email, and password (min 6 characters) are required.", "danger")
+            return render_template("setup_admin.html", name=name, email=email), 400
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "danger")
+            return render_template("setup_admin.html", name=name, email=email), 400
+
+        success, message = auth.register_user(email=email, password=password, name=name, role="admin")
+        if success:
+            flash("Initial administrator account created. Remove INITIAL_ADMIN_SETUP_KEY from your environment.", "success")
+            return redirect(url_for("login"))
+
+        flash(message, "danger")
+        return render_template("setup_admin.html", name=name, email=email), 400
+
+    return render_template("setup_admin.html")
 
 
 @app.route("/logout")
